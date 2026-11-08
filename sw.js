@@ -47,7 +47,7 @@
   });
 })();
 /* RL_FRESH_END */
-const CACHE = 'lightcatcher-v52';
+const CACHE = 'lightcatcher-v53';
 
 // 鐵則16：預先快取清單不放任何 .html（含 index.html），避免 Cloudflare Pages
 // 對 .html 的 308 轉址被存成 redirected:true 的 Response 後拿去 respondWith 導覽請求。
@@ -65,6 +65,8 @@ const ASSETS = [
   './vendor/suncalc.js',
   './data/spots.json',   // 2026-09-30：Supabase 連不上時的景點靜態備援
   './vendor/jetbrains-mono/JetBrainsMono-latin.woff2',   // 2026-10-19 v0.19：天色時鐘數字用的自帶等寬字
+  './vendor/serif-ui/lc-serif-700.woff2',   // 2026-11-08 v0.26：標題用自帶思源宋體子集
+  './rl-mark-k2-white.png',   // 2026-11-08 v0.26：深色時頁尾山形換官方白色圖
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './vendor/leaflet/images/marker-icon.png',

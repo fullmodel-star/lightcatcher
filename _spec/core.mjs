@@ -461,7 +461,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   check('[15e] 武嶺每個整點都走機位下方', nBelow === 96 && nNum === 96 && nTopOk === 96);
 
   // 15f 畫面文字同步新判準
-  check('[15f] 收合摘要改成「雲海改看機位下方」', html19.includes('ℹ️ 高山景點：雲海改看機位下方 ${L.base}→${L.top}hPa'));
+  check('[15f] 收合摘要改成「雲海改看機位下方」', html19.includes("${ic('info-circle')}高山景點：雲海改看機位下方 ${L.base}→${L.top}hPa"));
   check('[15f] 說明頁寫出機位下方判準', html19.includes('要靠機位「下方」的逆溫把雲壓在下面'));
   check('[15f] 因子標籤不再寫死「地面→」', html19.includes("逆溫強度（${inv.from || '地面'}→"));
   check('[15f] 退回 v0.19 的說明寫出原因（下方不到兩層）', html19.includes('機位下方不到兩個氣壓層，判斷不出腳下的逆溫'));

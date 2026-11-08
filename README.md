@@ -1,5 +1,7 @@
 # 402 光影獵人 LightCatcher
 
+**本機最新（2026-11-08，第二、三層美化補洞）：v0.26／sw lightcatcher-v53（已 commit、未部署）**：內容區 emoji 全換 Tabler 線條圖示（sprite，`_tools/build_icon_sprite.py`）、標題改自帶思源宋體子集 LC Serif（`_tools/build_serif_font.py`，107KB）、地圖彈窗／iOS 引導深色、頁尾山形深色換官方白色圖、theme-color 淺深兩版。`_spec/core.mjs` 126/0、`_tools/score_tests.mjs` 110/0、品牌檢核 0 FAIL。見 `更新記錄.md`。
+
 **本機最新（2026-10-24，缺資料不當 0）：v0.25／sw lightcatcher-v52（未 commit、未部署）**：`buildH` 平均只算有效數字、全無效回 null；火燒雲／觀星／藍調缺關鍵欄位比照雲海顯示「無法判斷」、不亮大景預警；缺氣溫露點不畫雲層高度計。有資料時分數逐位元不變。`_spec/core.mjs` 126/0、`_tools/score_tests.mjs` 110/0（原 7 條已知 bug 已轉一般斷言）。見 `更新記錄.md`。
 
 **本機最新（2026-10-20，離線要有但不能擋更新）：v0.24／sw lightcatcher-v51（已 commit、未部署）**：sw 檔頭 RL_FRESH（網頁／程式／資料 network-first，4 秒退快取）＋頁尾 RL_UPDATE_OPEN（打開 10 秒內有已下載好的新版就換）；原 controllerchange 與 RL 共用 `window.__rlUpdReload`，只重整一次。見 `更新記錄.md`。
