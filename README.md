@@ -90,11 +90,12 @@ Supabase 免費專案**連續7天無API活動會自動暫停**（資料不會丟
 
 ```
 node _tools\build-staging.mjs
-cd _staging
-npx wrangler pages deploy . --project-name=lightcatcher --branch main --commit-dirty=true
+npx wrangler pages deploy _staging --project-name=lightcatcher --branch main --commit-dirty=true
 ```
 
-`_tools\build-staging.mjs` 排除 `_*`／`.md`／`.sql`／`.py`／`.git`／`.github`／`supabase`／`brand.config.json`，自帶「sw.js ASSETS都在staging」與「無底線路徑外洩」兩道檢查，沒過會`exit 1`。**不要手打glob**。
+兩行都在 App 根目錄跑，**不要 `cd _staging`**（在裡面跑 wrangler 會把 `.wrangler\cache` 帳號快取寫進部署包）。
+
+`_tools\build-staging.mjs` 2026-11-28 起是**白名單**（CLAUDE.md 第 7、12 條，比照 403／404）：只複製腳本裡 `ROOT_FILES`／`DATA_FILES`／`VENDOR_FILES`／`VENDOR_DIRS` 明列的 30 個檔（依據＝線上 Production `6d89d5f6` 實際提供的檔案，逐檔比對 0 差異）。守門：白名單列了卻找不到→中止；sw.js ASSETS 有缺→中止；輸出出現 `_`／`.` 開頭或 .md／.py／.sql→中止；根目錄／data／vendor 出現清單外、看起來像要上線的檔→**印警告、不複製**。文字檔複製時 CRLF→LF（本機 autocrlf 讓 4 個 vendor 檔是 CRLF，git 與線上是 LF）。**新增要上線的檔，先把檔名加進腳本清單再重跑**；不要手打glob。
 
 ### CWA代理Worker（`_worker/`）
 
