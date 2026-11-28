@@ -1,5 +1,7 @@
 # 402 光影獵人 LightCatcher
 
+**最新（2026-11-28，安裝圖示換成 v5 光影署名版，老闆 2026-11-28 核准）：v0.28／sw lightcatcher-v55（已 commit、已部署 `6d89d5f6`）**：icon-192／512／180、maskable-192／512、apple-touch-icon、favicon-32、分享卡 og-lightcatcher.png 全換（og:image ?v=20261128）。詳見更新記錄.md。
+
 **最新（2026-11-26，手機主畫面 icon 字放大）：v0.27／sw lightcatcher-v54（已 commit、已部署 `93008323`）**：只換 icon-maskable-192／512（字放大），桌面／網站版不動。詳見更新記錄.md。
 
 **本機最新（2026-11-08，第二、三層美化補洞）：v0.26／sw lightcatcher-v53（已 commit、未部署）**：內容區 emoji 全換 Tabler 線條圖示（sprite，`_tools/build_icon_sprite.py`）、標題改自帶思源宋體子集 LC Serif（`_tools/build_serif_font.py`，107KB）、地圖彈窗／iOS 引導深色、頁尾山形深色換官方白色圖、theme-color 淺深兩版。`_spec/core.mjs` 126/0、`_tools/score_tests.mjs` 110/0、品牌檢核 0 FAIL。見 `更新記錄.md`。
