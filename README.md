@@ -1,6 +1,8 @@
 # 402 光影獵人 LightCatcher
 
-**最新（2026-11-28，安裝圖示換成 v5 光影署名版，老闆 2026-11-28 核准）：v0.28／sw lightcatcher-v55（已 commit、已部署 `6d89d5f6`）**：icon-192／512／180、maskable-192／512、apple-touch-icon、favicon-32、分享卡 og-lightcatcher.png 全換（og:image ?v=20261128）。詳見更新記錄.md。
+**最新（2026-12-01，manifest 啟動底色）：v0.28／sw lightcatcher-v56（已 commit、已部署 `81cddb07`）**：manifest `background_color` #141E2B→#EDF3F1（App 第一畫面淺色主背景；原本每次從主畫面打開先閃深藍）。theme-color 原本就對，不動。詳見更新記錄.md。
+
+**前一版（2026-11-28，安裝圖示換成 v5 光影署名版，老闆 2026-11-28 核准）：v0.28／sw lightcatcher-v55（已 commit、已部署 `6d89d5f6`）**：icon-192／512／180、maskable-192／512、apple-touch-icon、favicon-32、分享卡 og-lightcatcher.png 全換（og:image ?v=20261128）。詳見更新記錄.md。
 
 **最新（2026-11-26，手機主畫面 icon 字放大）：v0.27／sw lightcatcher-v54（已 commit、已部署 `93008323`）**：只換 icon-maskable-192／512（字放大），桌面／網站版不動。詳見更新記錄.md。
 

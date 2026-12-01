@@ -47,7 +47,7 @@
   });
 })();
 /* RL_FRESH_END */
-const CACHE = 'lightcatcher-v55';  // 2026-11-28：安裝圖示換成 v5 光影署名版（v54＝2026-11-26 手機主畫面 icon 字放大）
+const CACHE = 'lightcatcher-v56';  // 2026-12-01：manifest 啟動底色 #141E2B→#EDF3F1（App 第一畫面主背景）。v55＝2026-11-28：安裝圖示換成 v5 光影署名版（v54＝2026-11-26 手機主畫面 icon 字放大）
 
 // 鐵則16：預先快取清單不放任何 .html（含 index.html），避免 Cloudflare Pages
 // 對 .html 的 308 轉址被存成 redirected:true 的 Response 後拿去 respondWith 導覽請求。
