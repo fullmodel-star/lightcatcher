@@ -1,6 +1,8 @@
 # 402 光影獵人 LightCatcher
 
-**最新（2026-12-02，分享卡換放大版母版）：v0.28／sw lightcatcher-v57（已 commit、已部署 `366b484a`）**：2026-12-02 分享卡換放大版母版（?v=20261202），詳見更新記錄.md。
+**最新（2026-12-11，開場畫面改 D 專屬插畫版「取景框」，每次開啟都出現）：v0.29／sw lightcatcher-v59（已 commit、已部署 `6464ae27`）**：manifest 啟動底色同步改 #3A3B7A（＝開場底）。v58＝同日安裝圖示換 GPT 插畫光影版（已部署 `4a3981f2`）。詳見更新記錄.md。
+
+**前一版（2026-12-02，分享卡換放大版母版）：v0.28／sw lightcatcher-v57（已 commit、已部署 `366b484a`）**：2026-12-02 分享卡換放大版母版（?v=20261202），詳見更新記錄.md。
 
 **前一版（2026-12-01，manifest 啟動底色）：v0.28／sw lightcatcher-v56（已 commit、已部署 `81cddb07`）**：manifest `background_color` #141E2B→#EDF3F1（App 第一畫面淺色主背景；原本每次從主畫面打開先閃深藍）。theme-color 原本就對，不動。詳見更新記錄.md。
 

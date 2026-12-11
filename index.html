@@ -372,8 +372,8 @@
 <meta name="twitter:image:alt" content="光影獵人 — 黃金時刻與大景預測">
 <!--RL_SPLASH_HEAD_START-->
 <script>
-/* 開場畫面 C 版（光影獵人）：母版在 04_管理工具\開場畫面，用 inject.py 重新注入，不要在這裡手改 */
-window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2B","cooldownDays":null,"installedOnly":true,"homeHashes":[],"total":800,"fade":300,"reduceHold":600,"c":{"sel":"header.rl-appbar .rl-mark","src":""},"css":"/* RL_SPLASH C 極簡版：品牌深藍底＋頁首同一張山形＋App 名＋金色短線＋稜線署名 */\n#rl-splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;\n  -webkit-user-select:none;user-select:none;contain:strict}\n#rl-splash.rl-out{pointer-events:none}\n#rl-splash.rl-sp-c{background:var(--rl-sp-bg,#141E2B);color:#EEF3F6;display:flex;align-items:center;justify-content:center}\n#rl-splash .c-box{text-align:center;margin-top:-4vh;padding:0 16px}\n#rl-splash .c-mark{display:block;width:112px;height:auto;max-height:80px;object-fit:contain;margin:0 auto}\n#rl-splash .c-name{margin:18px 0 0;font:700 26px/1.3 var(--rl-sp-namefont,\"Noto Serif TC\",\"Source Han Serif TC\",\"PMingLiU\",serif);letter-spacing:.16em}\n#rl-splash .c-rule{width:64px;height:2px;margin:14px auto 0;border-radius:2px;background:#DE9A45}\n#rl-splash .c-by{margin:12px 0 0;font:500 12px/1.4 \"Segoe UI\",system-ui,sans-serif;letter-spacing:.24em;color:rgba(238,243,246,.6)}\n#rl-splash{--rl-sp-bg:#141E2B}\n"};
+/* 開場畫面 D 版（光影獵人）：母版在 04_管理工具\開場畫面，用 inject.py 重新注入，不要在這裡手改 */
+window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#3A3B7A","cooldownDays":0,"installedOnly":false,"homeHashes":["dashboard"],"total":1500,"fade":400,"reduceHold":900,"readyMax":4000,"d":{"src":"splash-art.webp","html":"<div class=\"v-box\"><i class=\"v-c v-tl\"><\/i><i class=\"v-c v-tr\"><\/i><i class=\"v-c v-bl\"><\/i><i class=\"v-c v-br\"><\/i><p class=\"v-t\">光影獵人<\/p><p class=\"v-s\">黃金時刻　藍調時刻　雲海<\/p><i class=\"v-line\"><\/i><\/div><p class=\"v-meta\">f/8　1/250　ISO 100<\/p><p class=\"d-sig\">RIDGELINE<\/p>"},"css":"/* RL_SPLASH D 專屬插畫版（2026-12-11）：主視覺插圖滿版＋各支題字（d/<編號>.css）＋可選落葉／花瓣。\n   規則：各支元素的「基準樣式＝動畫完成的樣子」，進場動畫用 animation … both；減少動態時頭段會關掉全部動畫，直接顯示完成狀態。 */\n#rl-splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;\n  -webkit-user-select:none;user-select:none;contain:strict;margin:0;padding:0;box-sizing:border-box}\n#rl-splash.rl-out{pointer-events:none}\n#rl-splash.rl-sp-d{background:var(--rl-sp-bg,#F4E3C8)}\n#rl-splash *{box-sizing:border-box}\n#rl-splash .d-art{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--rl-sp-bg,#F4E3C8) 50% 100%/cover no-repeat}\n#rl-splash .d-fall{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}\n#rl-splash .d-fall i{position:absolute;top:-40px;display:block;animation:rl-d-fall linear infinite;filter:drop-shadow(0 2px 2px rgba(60,20,0,.25))}\n#rl-splash .d-fall svg{display:block;width:100%;height:100%}\n#rl-splash .d-sig{position:absolute;left:0;right:0;bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));text-align:center;margin:0;\n  font:600 11px/1 \"IBM Plex Mono\",ui-monospace,monospace;letter-spacing:.35em;padding-left:.35em}\n@keyframes rl-d-fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}\n@media (prefers-reduced-motion:reduce){#rl-splash .d-fall{display:none}}\n/* 402 光影獵人：取景框（2026-12-11）。主圖 splash-art.webp＝GPT 日出雲海、山頂三腳架。\n   題字放在上方夜空，四個取景框角標向內收（對焦），一道金色光掃過（用實體元素 .v-line，不用 ::after：頭段的減少動態規則管不到偽元素）；字型＝App 自帶思源宋體子集。 */\n@font-face{font-family:'LC Serif';src:url(vendor/serif-ui/lc-serif-700.woff2) format('woff2');font-weight:700;font-display:swap}\n#rl-splash .d-art{background-position:50% 100%;animation:rl402-pan 1.5s cubic-bezier(.2,.7,.2,1) both}\n#rl-splash .v-box{position:absolute;left:50%;top:22%;width:min(290px,76vw);transform:translateX(-50%);padding:22px 10px 20px;text-align:center;color:#FFF6E6}\n#rl-splash .v-c{position:absolute;width:22px;height:22px;border:0 solid #FFD27A;animation:rl402-focus .55s .1s cubic-bezier(.2,.8,.2,1) both}\n#rl-splash .v-tl{left:0;top:0;border-left-width:2px;border-top-width:2px;--fx:-14px;--fy:-14px}\n#rl-splash .v-tr{right:0;top:0;border-right-width:2px;border-top-width:2px;--fx:14px;--fy:-14px}\n#rl-splash .v-bl{left:0;bottom:0;border-left-width:2px;border-bottom-width:2px;--fx:-14px;--fy:14px}\n#rl-splash .v-br{right:0;bottom:0;border-right-width:2px;border-bottom-width:2px;--fx:14px;--fy:14px}\n#rl-splash .v-t{margin:0;font:700 40px/1.1 'LC Serif',\"Noto Serif TC\",\"Source Han Serif TC\",\"PMingLiU\",serif;letter-spacing:.32em;padding-left:.32em;\n  text-shadow:0 2px 14px rgba(30,20,70,.55);animation:rl402-rise .6s .3s cubic-bezier(.2,.8,.2,1) both}\n#rl-splash .v-s{margin:12px 0 0;font:700 12px/1.4 'LC Serif',\"Noto Serif TC\",\"PMingLiU\",serif;letter-spacing:.24em;padding-left:.24em;color:#FFD27A;\n  text-shadow:0 1px 8px rgba(30,20,70,.6);animation:rl402-fade .5s .55s both}\n#rl-splash .v-line{display:block;position:absolute;left:14%;right:14%;bottom:8px;height:1px;background:linear-gradient(90deg,transparent,#FFD27A,transparent);\n  transform-origin:50% 50%;animation:rl402-sweep .6s .5s ease-out both}\n#rl-splash .v-meta{position:absolute;left:0;right:0;top:calc(22% + 150px);margin:0;text-align:center;font:500 10px/1 \"IBM Plex Mono\",ui-monospace,monospace;\n  letter-spacing:.2em;color:rgba(255,246,230,.75);animation:rl402-fade .5s .7s both}\n#rl-splash .d-sig{color:rgba(255,246,230,.9);text-shadow:0 1px 4px rgba(40,20,40,.6);animation:rl402-fade .5s .6s both}\n@keyframes rl402-pan{from{transform:scale(1.08)}to{transform:none}}\n@keyframes rl402-focus{from{opacity:0;transform:translate(var(--fx),var(--fy))}to{opacity:1;transform:none}}\n@keyframes rl402-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n@keyframes rl402-sweep{from{transform:scaleX(0)}to{transform:none}}\n@keyframes rl402-fade{from{opacity:0}to{opacity:1}}\n@media (max-height:640px){#rl-splash .v-box{top:16%}#rl-splash .v-t{font-size:34px}#rl-splash .v-meta{top:calc(16% + 136px)}}\n/* 電腦橫向：直式主圖 cover 只看得到一條橫帶，改取天空到山稜那段，題字落在天空上 */\n@media (min-aspect-ratio:1/1){#rl-splash .d-art{background-position:50% 52%}#rl-splash .v-box{top:14%}#rl-splash .v-meta{top:calc(14% + 150px)}}\n#rl-splash{--rl-sp-bg:#3A3B7A}\n"};
 /* RL_SPLASH 頭段（放在 head 結尾前；inject.py 會在前面接上 window.RL_SPLASH = {設定, css}）
    ①決定這次要不要出現 ②要出現就在第一次繪製前把開場層掛上去（掛在 html 底下、body 之前，不必等 body）
    ③掛上「點／滑／按鍵就跳過」與收尾計時。B 版的海報、金線、光點由 body 結尾前的主程式（splash-core.js）等 App 首頁海報畫好再補上。
@@ -445,9 +445,56 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
   if (V === 'C') {
     el.innerHTML = '<div class="c-box">' + (C.c && C.c.src ? '<img class="c-mark" alt="" decoding="async" src="' + esc(C.c.src) + '">' : '') +
       '<p class="c-name">' + nm + '</p><div class="c-rule"></div><p class="c-by">' + by + '</p></div>';
+  } else if (V === 'D') {
+    // D 專屬插畫版（2026-12-11）：每支自己的主視覺插圖＋題字（設定 d.src／d.html），可選落葉／花瓣（d.fall）。
+    // d.html 是設定檔寫死的靜態標記（inject.py 擋 script），不是使用者內容。動畫寫在各支 d/<編號>.css，基準樣式＝完成狀態（減少動態時直接顯示）。
+    var DD = C.d || {};
+    el.innerHTML = '<div class="d-art"></div>' + (DD.html || '') + (DD.fall ? '<div class="d-fall"></div>' : '');
+    if (DD.src) el.querySelector('.d-art').style.backgroundImage = 'url("' + esc(DD.src) + '")';
+    if (DD.fall && !S.reduce) {
+      var F = DD.fall, host = el.querySelector('.d-fall'), sd = F.seed || 7, cols = F.colors || ['#C8321E'];
+      var rnd = function () { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+      for (var fi = 0; fi < Math.min(F.n || 10, 24); fi++) {
+        var lf = document.createElement('i'), sz = 14 + rnd() * 16;
+        lf.style.cssText = 'left:' + (rnd() * 100).toFixed(1) + '%;width:' + sz.toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;animation-duration:' +
+          (3.5 + rnd() * 2.5).toFixed(2) + 's;animation-delay:' + (-rnd() * 5).toFixed(2) + 's;--dx:' + (rnd() * 80 - 40).toFixed(0) + 'px;--rot:' + (rnd() * 540 - 270).toFixed(0) + 'deg';
+        // 用 createElementNS 建圖（不在程式裡寫 svg 標籤字面：品牌檢核 A1 會把頁首前的 svg 字樣當成手刻山形）
+        var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), ph = document.createElementNS(NS, 'path');
+        sv.setAttribute('viewBox', '0 0 24 24');
+        ph.setAttribute('fill', cols[fi % cols.length]);
+        ph.setAttribute('d', F.path || 'M12 1.5l1.7 4.4 3.1-2.1-.6 4.6 4.2-1.5-2.5 3.8 3.6 1.3-4.2 1.9 1.3 3.6-4.2-1.7-.6 4.4h-1.6l-.6-4.4-4.2 1.7 1.3-3.6-4.2-1.9 3.6-1.3L3 7l4.2 1.5-.6-4.6 3.1 2.1z');
+        sv.appendChild(ph); lf.appendChild(sv);
+        host.appendChild(lf);
+      }
+    }
   } else {
     el.innerHTML = '<div class="b-band"></div><div class="b-foot"><p class="b-name">' + nm + '</p><div class="b-rule"></div>' +
       '<p class="b-by">' + by + '</p><span class="b-skip">' + esc(C.skipText || '直接進入首頁 →') + '</span></div>';
+  }
+  // 深色（2026-11-08）：設定有 dark＝App 本身有深色模式。深色時開場換成 App 深色頁面的底色，冷啟動不先閃淺色。
+  // 判斷：App 有手動切換（dark.store＝它存在 localStorage 的 key）且存了「深／淺」→ 照它；否則跟系統 prefers-color-scheme。
+  // 顏色寫在行內 style（蓋過注入的 #rl-splash{--rl-sp-*} 淺色值）；沒設 dark 的 App 一律維持淺色開場。
+  S.dark = (function () {
+    var K = C.dark;
+    if (!K || !K.bg) return false;
+    if (K.store) {
+      try {
+        var v = localStorage.getItem(K.store);
+        if (v != null) {
+          if ((K.storeDark || ['dark']).indexOf(v) >= 0) return true;
+          if ((K.storeLight || ['light']).indexOf(v) >= 0) return false;
+        }
+      } catch (e) {}
+    }
+    try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+  })();
+  if (S.dark) {
+    var DK = C.dark, DV = { bg: '--rl-sp-bg', foot: '--rl-sp-foot', footInk: '--rl-sp-footink' };
+    for (var dk in DV) if (DK[dk]) el.style.setProperty(DV[dk], DK[dk]);
+    if (DK.ink) el.style.color = DK.ink;
+    el.style.colorScheme = 'dark';
+    el.classList.add('rl-sp-dark');
+    if (DK.src && V === 'C') el.innerHTML = el.innerHTML.replace(/(class="c-mark"[^>]*src=")[^"]*/, '$1' + esc(DK.src));   // 山形換官方白色圖（不用 CSS filter）
   }
   var mk = el.querySelector('.c-mark');
   if (mk) mk.onerror = function () { if (mk.parentNode) mk.parentNode.removeChild(mk); };   // 圖壞了只留字，不等圖
@@ -460,7 +507,8 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
     return n.animate(kf, { duration: Math.max(1, dur), delay: Math.max(0, delay || 0), easing: 'ease-out', fill: 'both' });
   }
   S.anim = anim;
-  if (V === 'C') anim(el.querySelector('.c-box'), [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], 300, 0);
+  if (V === 'D') { /* D 的動畫全在 CSS（d/<編號>.css） */ }
+  else if (V === 'C') anim(el.querySelector('.c-box'), [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], 300, 0);
   else {
     anim(el.querySelector('.b-name'), [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], 500, 60);
     anim(el.querySelector('.b-rule'), [{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)' }], 600, 160);
@@ -530,9 +578,9 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
   for (var i = 0; i < EV.length; i++) window.addEventListener(EV[i], onSkip, { capture: true, passive: EV[i] !== 'pointerdown' });
 
   if (S.freeze == null) {
-    if (V === 'C') S.plan(S.t0 + S.total);
+    if (V === 'C' || V === 'D') S.plan(S.t0 + S.total);
     else S.plan(S.t0 + S.cap);                                     // B：先等主程式補上海報（它會改排時間）；沒等到就照保險上限收
-    if (S.reduce && V === 'C') S.plan(S.t0 + Math.min(Number(C.reduceHold) || 600, S.total), 0);
+    if (S.reduce && (V === 'C' || V === 'D')) S.plan(S.t0 + Math.min(Number(C.reduceHold) || 600, S.total), 0);
   }
 })();
 </script>
@@ -547,7 +595,7 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
     <div class="rl-slogan">最美的那道光，最值得你等。</div>
   </div>
   <span class="rl-spacer"></span>
-  <span class="ver">v0.28</span>
+  <span class="ver">v0.29</span>
 </header>
 
 <nav id="nav">
@@ -2369,7 +2417,7 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
 <!--REPORT_BTN_END-->
 <!--RL_SPLASH_START-->
 <script>
-/* 開場畫面 C 版（光影獵人）：母版在 04_管理工具\開場畫面，用 inject.py 重新注入，不要在這裡手改 */
+/* 開場畫面 D 版（光影獵人）：母版在 04_管理工具\開場畫面，用 inject.py 重新注入，不要在這裡手改 */
 /* RL_SPLASH 主程式（放在 body 結尾前）
    頭段（splash-head.js）已經決定要出現、在第一次繪製前掛好開場層（底色＋App 名＋署名），也排好了收尾。
    這裡補上需要 App 內容的部分：
@@ -2597,7 +2645,8 @@ window.RL_SPLASH = {"app":"402","variant":"C","name":"光影獵人","bg":"#141E2
     try { (V === 'C' ? buildC : buildB)(); }
     catch (e) { try { console.warn('RL_SPLASH', e); } catch (x) {} }  // 出錯就維持頭段的畫面，照原本排好的時間收
   }
-  if (V === 'C') go();
+  if (V === 'D') { if (S.freeze != null) { S.planEnd = S.total; freezeAll(); } }   // D：頭段已畫好全部，這裡只管截圖凍結
+  else if (V === 'C') go();
   // B 要等 trailskin 把首頁海報畫好（它在 DOMContentLoaded 時畫）；多讓一拍，跟區塊先後順序無關
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); });
   else setTimeout(go, 0);

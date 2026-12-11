@@ -47,7 +47,7 @@
   });
 })();
 /* RL_FRESH_END */
-const CACHE = 'lightcatcher-v58'; // 2026-12-11：安裝圖示換 GPT 插畫光影版＋分享卡。上一版：2026-12-02：分享卡換放大版母版（og ?v=20261202）。v56＝2026-12-01：manifest 啟動底色 #141E2B→#EDF3F1（App 第一畫面主背景）。v55＝2026-11-28：安裝圖示換成 v5 
+const CACHE = 'lightcatcher-v59'; // 2026-12-11 v0.29：開場畫面改 D 專屬插畫版（取景框，每次開啟都出現；splash-art.webp 進預先快取；manifest 啟動底色 #EDF3F1→#3A3B7A）。上一版 v58＝2026-12-11：安裝圖示換 GPT 插畫光影版＋分享卡。上一版：2026-12-02：分享卡換放大版母版（og ?v=20261202）。v56＝2026-12-01：manifest 啟動底色 #141E2B→#EDF3F1（App 第一畫面主背景）。v55＝2026-11-28：安裝圖示換成 v5 
 
 // 鐵則16：預先快取清單不放任何 .html（含 index.html），避免 Cloudflare Pages
 // 對 .html 的 308 轉址被存成 redirected:true 的 Response 後拿去 respondWith 導覽請求。
@@ -67,6 +67,7 @@ const ASSETS = [
   './vendor/jetbrains-mono/JetBrainsMono-latin.woff2',   // 2026-10-19 v0.19：天色時鐘數字用的自帶等寬字
   './vendor/serif-ui/lc-serif-700.woff2',   // 2026-11-08 v0.26：標題用自帶思源宋體子集
   './rl-mark-k2-white.png',   // 2026-11-08 v0.26：深色時頁尾山形換官方白色圖
+  './splash-art.webp',   // 2026-12-11 v0.29：開場畫面主圖（每次開啟都會用到）
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './vendor/leaflet/images/marker-icon.png',

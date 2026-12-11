@@ -48,6 +48,7 @@ export const ROOT_FILES = [
   'apple-touch-icon.png',
   'og-lightcatcher.png',   // index.html 的 og:image／twitter:image
   'rl-mark-k2-white.png',  // 深色時頁尾山形
+  'splash-art.webp',       // 2026-12-11 v0.29：開場畫面主圖（D 專屬插畫版）
 ];
 
 /* data/ 要上線的資料檔（逐一列出）。 */
