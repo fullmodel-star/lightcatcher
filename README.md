@@ -1,6 +1,6 @@
-**最新（2026-12-13，啟動畫面底色改米白）：sw lightcatcher-v61（已 commit、已部署 `3e912f84`）**：manifest 與開場淺色底 #3A3B7A→#F7F3EC（藍紫底配綠 icon 不搭）。詳見更新記錄.md。
-
 # 402 光影獵人 LightCatcher
+
+**最新（2026-12-13，啟動畫面底色改米白）：sw lightcatcher-v61（已 commit、已部署 `3e912f84`）**：manifest 與開場淺色底 #3A3B7A→#F7F3EC（藍紫底配綠 icon 不搭）。詳見更新記錄.md。
 
 **最新（2026-12-11，開場畫面改 D 專屬插畫版「取景框」，每次開啟都出現）：v0.29／sw lightcatcher-v59（已 commit、已部署 `6464ae27`）**：manifest 啟動底色同步改 #3A3B7A（＝開場底）。v58＝同日安裝圖示換 GPT 插畫光影版（已部署 `4a3981f2`）。詳見更新記錄.md。
 
