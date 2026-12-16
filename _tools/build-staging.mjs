@@ -1,3 +1,4 @@
+import { realpathSync as __realpath } from 'node:fs'; // 資料夾經目錄連結時，直接比路徑字串會誤判成「不是直接執行」
 /* ============================================================================
    光影獵人 lightcatcher（402）— 乾淨部署目錄產生器（build-staging）
    跑法（在 App 根目錄）：
@@ -239,4 +240,4 @@ function main() {
   console.log(`  npx wrangler pages deploy ${STAGING_DIRNAME} --project-name=lightcatcher --branch main --commit-dirty=true`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) main();
+if (process.argv[1] && __realpath(process.argv[1]) === __realpath(fileURLToPath(import.meta.url))) main();
