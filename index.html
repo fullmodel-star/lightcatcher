@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#004F44" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#002E28" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#101F37" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080F1C" media="(prefers-color-scheme: dark)">
 <!-- 2026-10-12：拿掉 Google Fonts（Noto Sans/Serif TC 首載約 1.3MB），改系統字型堆疊；有裝 Noto 的裝置照樣會用到 -->
 <script>
   // 主題要在 CSS 套用前就設定好，不然會先閃一下淺色再切換。
@@ -21,7 +21,7 @@
     try { pref = localStorage.getItem(KEY) || 'auto'; } catch (e) {}
     if (['auto', 'light', 'dark', 'night'].indexOf(pref) < 0) pref = 'auto';
     var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    var BAR = { light: '#004F44', dark: '#002E28', night: '#050202' };
+    var BAR = { light: '#101F37', dark: '#080F1C', night: '#080202' };
     function apply() {
       var t = pref === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : pref;
       var root = document.documentElement;
@@ -50,35 +50,44 @@
      --blue-band／--gold-band（錶盤時段弧）。主題由 <html data-theme> 決定：light／dark／night；
      「自動」跟系統 prefers-color-scheme（head 內腳本換算成 light/dark）。 */
   :root{
-    --ink:#0F2A26; --ink2:#00695A; --btn-fg:#FFFFFF; --steel:#46625C; --snow:#E3EEEA; --paper:#EDF3F1;
-    --k2:#004F44; --good:#3F6B4F; --warn:#DE9A45; --line:#C7D7D2; --surface:#FFFFFF;
-    --acc:#00695A; --acc-soft:#D5ECE6;
-    --bar-bg:#004F44; --bar-fg:#F2F8F6; --bar-sub:#B9DBD3;
-    --bad:#A64B38;
-    --s0:#4E9A68; --s1:#E3B23C; --s2:#E07B2E; --s3:#C8402F;
-    --t0:#2E6B45; --t1:#7E5E0A; --t2:#9C4A12; --t3:#A3352A;
-    --blue-band:#4C6FD0; --gold-band:#E9A23B; --sun:#FFD25A; --moon:#E8ECF7; --track-label:#1B1B1B;
+    --ink:#14253B; --ink2:#203C60; --btn-fg:#FFFFFF; --steel:#485B70; --snow:#E7EDF4; --paper:#F1F4F8;
+    --k2:#182F4D; --good:#29644F; --warn:#875000; --line:#C8D3E0; --surface:#FFFFFF;
+    --acc:#A53918; --acc-soft:#FBE9DF;
+    --bar-bg:#101F37; --bar-fg:#FFF9F0; --bar-sub:#C4D2E5;
+    --bad:#AD2925;
+    --s0:#A5B2C1; --s1:#3979CE; --s2:#DF901E; --s3:#DA3F30;
+    --t0:#526276; --t1:#255BA5; --t2:#875000; --t3:#B32620;
+    --blue-band:#376BC4; --gold-band:#DC8B19; --sun:#FFD16C; --moon:#DCE6F7; --track-label:#14253B;
     --contour:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22390%22%20height%3D%22760%22%20viewBox%3D%220%200%20390%20760%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cg%20transform%3D%22translate(-260%20470)%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%23C6D8D2%22%20stroke-width%3D%220.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
     color-scheme:light;
   }
   /* 深色：深青黑＋薄荷螢光（像錶面夜光） */
   [data-theme="dark"]{
-    --ink:#DDEDE8; --ink2:#4FD1B5; --btn-fg:#04201B; --steel:#9DBDB5; --snow:#12302A; --paper:#06110F;
-    --line:#24423C; --surface:#0D1D1A; --acc:#4FD1B5; --acc-soft:#123A33; --bad:#FF8B76;
-    --bar-bg:#002E28; --bar-fg:#DDEDE8; --bar-sub:#9DC4BA;
-    --s0:#4E9A68; --s1:#E3B23C; --s2:#E07B2E; --s3:#D9503D;
-    --t0:#7FD39C; --t1:#F2CD5C; --t2:#F5A05A; --t3:#FF8B76;
+    --track-label:#101C30;
+    --moon:#DCE6F7;
+    --sun:#FFD16C;
+    --gold-band:#F4B95B;
+    --blue-band:#729FF5;
+    --warn:#FFC36B;
+    --good:#86CFB2;
+    --k2:#A9C8F4;
+    --ink:#F0F4FC; --ink2:#A9C8F4; --btn-fg:#101C30; --steel:#B0BFD3; --snow:#22344D; --paper:#0B1423;
+    --line:#354964; --surface:#152238; --acc:#FFC16C; --acc-soft:#3B3029; --bad:#FF9180;
+    --bar-bg:#080F1C; --bar-fg:#FFF5E5; --bar-sub:#B6C6DD;
+    --s0:#667C96; --s1:#629FF4; --s2:#F1AF46; --s3:#FF6955;
+    --t0:#A3B5CA; --t1:#8FC1FF; --t2:#FFD078; --t3:#FF9281;
     --contour:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22390%22%20height%3D%22760%22%20viewBox%3D%220%200%20390%20760%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cg%20transform%3D%22translate(-260%20470)%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%2313302A%22%20stroke-width%3D%220.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
     color-scheme:dark;
   }
   /* 夜拍模式：全畫面暗紅單色，暗處看手機不破壞暗適應；狀態色改用紅色明度（深→亮＝低→高） */
   [data-theme="night"]{
-    --ink:#FF8A7A; --ink2:#FF5A47; --btn-fg:#1A0505; --steel:#D06A5E; --snow:#1F0E0D; --paper:#0A0505;
-    --line:#3A1916; --surface:#160B0B; --acc:#FF5A47; --acc-soft:#3A1210;
-    --bar-bg:#050202; --bar-fg:#FF8A7A; --bar-sub:#C25A4F; --good:#7A2A22; --warn:#C2392B; --bad:#FF5A47;
-    --s0:#5A1D18; --s1:#8A2A21; --s2:#C2392B; --s3:#FF5A47;
-    --t0:#C9685D; --t1:#E0705F; --t2:#FF7A66; --t3:#FF9A88;
-    --blue-band:#B03A2E; --gold-band:#FF7A5C; --sun:#FF6A4D; --moon:#FFB0A0; --track-label:#1A0505;
+    --k2:#F27373;
+    --ink:#F47A7A; --ink2:#F65A5A; --btn-fg:#100303; --steel:#D66B6B; --snow:#240C0C; --paper:#0B0303;
+    --line:#4D1B1B; --surface:#180707; --acc:#FF6262; --acc-soft:#301010;
+    --bar-bg:#080202; --bar-fg:#F77D7D; --bar-sub:#CC6464; --good:#D36C6C; --warn:#F36C6C; --bad:#FF7777;
+    --s0:#702828; --s1:#A83A3A; --s2:#D84545; --s3:#FF5D5D;
+    --t0:#CE6363; --t1:#E36A6A; --t2:#F87373; --t3:#FF8585;
+    --blue-band:#AC3838; --gold-band:#F56767; --sun:#F75F5F; --moon:#FF8585; --track-label:#100303;
     --contour:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22390%22%20height%3D%22760%22%20viewBox%3D%220%200%20390%20760%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cg%20transform%3D%22translate(-260%20470)%22%3E%3Cpath%20d%3D%22M399%20140L400%20155L387%20166L375%20176L362%20185L345%20185L330%20177L319%20172L302%20178L276%20183L259%20173L265%20154L279%20140L284%20130L283%20118L290%20108L302%20102L314%2093L330%2081L350%2079L362%2095L361%20115L363%20125L381%20129L399%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M462%20140L466%20169L441%20191L408%20202L382%20213L359%20226L330%20232L300%20228L271%20222L238%20214L212%20195L209%20166L226%20140L238%20120L237%2097L241%2069L264%2049L298%2043L330%2043L362%2046L389%2058L405%2080L416%20100L437%20117L462%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M516%20140L518%20180L491%20214L447%20233L407%20246L372%20266L330%20285L281%20287L238%20268L203%20241L175%20212L159%20177L164%20140L178%20107L186%2073L198%2034L231%202L281%20-6L330%204L372%2015L414%2024L452%2042L480%2071L499%20104L516%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M567%20140L558%20189L534%20234L490%20268L438%20290L388%20312L330%20334L264%20338L205%20313L167%20270L140%20228L114%20186L99%20140L106%2092L128%2047L159%203L204%20-34L266%20-50L330%20-41L385%20-23L439%20-11L498%206L545%2041L566%2089L567%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M621%20140L598%20198L573%20252L534%20303L475%20341L405%20365L330%20379L250%20378L177%20352L127%20302L96%20248L65%20197L37%20140L34%2077L67%2019L121%20-27L183%20-64L254%20-87L330%20-88L401%20-73L469%20-53L540%20-28L602%2015L629%2076L621%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M678%20140L648%20208L616%20272L576%20337L512%20392L424%20420L330%20424L239%20411L154%20383L86%20335L40%20274L6%20209L-22%20140L-28%2063L10%20-8L81%20-59L162%20-93L243%20-120L330%20-136L420%20-130L504%20-102L581%20-61L646%20-6L682%2064L678%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3Cpath%20d%3D%22M734%20140L711%20222L670%20297L618%20370L543%20436L441%20472L330%20470L228%20445L133%20413L45%20368L-23%20303L-63%20224L-82%20140L-77%2053L-37%20-29L41%20-91L135%20-130L230%20-159L330%20-183L439%20-185L541%20-153L622%20-94L684%20-23L725%2055L734%20140Z%22%20fill%3D%22none%22%20stroke%3D%22%232A1210%22%20stroke-width%3D%220.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
     color-scheme:dark;
   }
@@ -353,6 +362,813 @@
     #spotNowBar{grid-column:1/-1}  /* 地點列橫跨兩欄，天色時鐘與大景機率並排 */
     #mapView{height:70vh}
   }
+  /* ===== 2026-12-26 v0.32「藍調山稜」（GPT gpt-6.2-sol 設計，老闆：舊配色太醜）=====
+     淺色＝冷白相紙＋深海藍＋赤陶橘；深色＝午夜藍＋琥珀金；夜拍＝維持暗紅單色（護夜視） */
+  /* 晨光山景、按鈕與卡片的主題色 */
+  :root {
+    --sky-top: #253F68;
+    --sky-mid: #7794B3;
+    --sky-low: #F4A16A;
+    --sky-horizon: #FFD19A;
+    --sky-sun: #FFF2C4;
+    --sky-star: #EAF3FF;
+    --ridge-far: #A35C51;
+    --ridge-mid: #435574;
+    --ridge-near: #162C49;
+    --cta-end: #8D291A;
+    --card-shadow: 0 4px 14px #1D355713;
+    --score-peak-bg: var(--t3);
+    --score-peak-fg: var(--btn-fg);
+  }
+
+  [data-theme="dark"] {
+    --sky-top: #0C1933;
+    --sky-mid: #385681;
+    --sky-low: #D97553;
+    --sky-horizon: #FFB467;
+    --sky-sun: #FFE9AC;
+    --sky-star: #D2E3FF;
+    --ridge-far: #824449;
+    --ridge-mid: #2A3D5D;
+    --ridge-near: #101D33;
+    --cta-end: #FFA85E;
+    --card-shadow: 0 4px 14px #00000030;
+    --score-peak-bg: var(--s3);
+    --score-peak-fg: var(--btn-fg);
+  }
+
+  [data-theme="night"] {
+    --sky-top: #100303;
+    --sky-mid: #3B0B0B;
+    --sky-low: #8B2020;
+    --sky-horizon: #A82C2C;
+    --sky-sun: #D74646;
+    --sky-star: #A93B3B;
+    --ridge-far: #621717;
+    --ridge-mid: #330B0B;
+    --ridge-near: #130404;
+    --cta-end: #ED5050;
+    --card-shadow: none;
+    --score-peak-bg: var(--s3);
+    --score-peak-fg: var(--btn-fg);
+  }
+
+  /* 保留原等高線，降低線條在文字周圍的存在感 */
+  body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--paper) 83%, transparent),
+        color-mix(in srgb, var(--paper) 83%, transparent)
+      ),
+      var(--contour);
+    background-position: 0 0, 0 120px;
+    background-size: auto, 390px 760px;
+    background-repeat: no-repeat, repeat-y;
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    background: var(--ink2);
+    color: var(--btn-fg);
+  }
+
+  .rl-appbar {
+    background: var(--bar-bg);
+    color: var(--bar-fg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rl-appbar .rl-title {
+    letter-spacing: .055em;
+  }
+
+  .rl-appbar .rl-slogan,
+  .rl-appbar .ver {
+    color: var(--bar-sub);
+  }
+
+  .rl-appbar :is(.lineShareFab, .reportFab) {
+    flex: 0 0 40px;
+    border: 1px solid var(--bar-sub);
+    background: var(--bar-bg) !important;
+    color: var(--bar-fg) !important;
+    padding: 0;
+  }
+
+  .rl-appbar :is(.lineShareFab, .reportFab) svg {
+    color: var(--bar-fg);
+  }
+
+  nav {
+    background: var(--surface);
+    box-shadow: 0 2px 8px #101F370B;
+  }
+
+  nav a {
+    position: relative;
+    justify-content: center;
+    color: var(--steel);
+    font-weight: 600;
+  }
+
+  nav a.active {
+    color: var(--acc);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--acc-soft) 75%, var(--surface)),
+      var(--surface) 85%
+    );
+    box-shadow: none;
+  }
+
+  nav a.active::before {
+    content: "";
+    position: absolute;
+    inset: auto 18% 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--acc);
+  }
+
+  .card {
+    min-width: 0;
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .card h2,
+  .card h3,
+  .pick-name,
+  .lb-name,
+  .score-title {
+    letter-spacing: .02em;
+  }
+
+  .card h2.h-ic,
+  .card h3.h-ic,
+  .score-head {
+    flex-wrap: wrap;
+  }
+
+  .card h2 .h-r {
+    color: var(--steel);
+  }
+
+  /* 首屏山景。三層山稜與日輪都在標題上方 */
+  .hero {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero::before {
+    content: "";
+    display: block;
+    height: 108px;
+    margin: -16px -16px 16px;
+    border-radius: 17px 17px 0 0;
+    background:
+      radial-gradient(circle at 72% 48%,
+        var(--sky-sun) 0 17px, transparent 18px),
+      radial-gradient(circle at 14% 22%,
+        var(--sky-star) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 24% 12%,
+        var(--sky-star) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 34% 30%,
+        var(--sky-star) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 52% 16%,
+        var(--sky-star) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 88% 19%,
+        var(--sky-star) 0 1px, transparent 1.5px),
+      linear-gradient(180deg,
+        var(--sky-top) 0%,
+        var(--sky-mid) 36%,
+        var(--sky-low) 64%,
+        var(--sky-horizon) 83%);
+  }
+
+  .hero::after,
+  .hero h2:first-of-type::before,
+  .hero h2:first-of-type::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0 0 auto;
+    height: 108px;
+  }
+
+  .hero::after {
+    background: var(--ridge-far);
+    clip-path: polygon(
+      0 64%, 9% 58%, 15% 61%, 27% 48%, 33% 54%,
+      39% 50%, 49% 64%, 56% 59%, 64% 68%, 71% 64%,
+      76% 66%, 85% 54%, 91% 56%, 100% 43%,
+      100% 100%, 0 100%
+    );
+  }
+
+  .hero h2:first-of-type::before {
+    z-index: 1;
+    background: var(--ridge-mid);
+    clip-path: polygon(
+      0 47%, 7% 53%, 13% 49%, 22% 61%, 30% 66%,
+      36% 62%, 45% 75%, 52% 72%, 60% 80%, 69% 74%,
+      78% 78%, 86% 66%, 92% 69%, 100% 59%,
+      100% 100%, 0 100%
+    );
+  }
+
+  .hero h2:first-of-type::after {
+    z-index: 2;
+    background: var(--ridge-near);
+    clip-path: polygon(
+      0 69%, 8% 63%, 16% 72%, 22% 70%, 32% 83%,
+      43% 88%, 52% 84%, 63% 92%, 72% 86%, 80% 88%,
+      89% 77%, 94% 78%, 100% 72%,
+      100% 100%, 0 100%
+    );
+  }
+
+  .hero h2 {
+    margin-bottom: 6px;
+    letter-spacing: .035em;
+  }
+
+  .hero-lead {
+    color: var(--steel);
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+
+  /* 主操作與次要操作 */
+  button,
+  .chip,
+  .seg button,
+  input[type="number"],
+  input[type="text"] {
+    max-width: 100%;
+    min-height: 44px;
+  }
+
+  button {
+    border-radius: 10px;
+    font-weight: 600;
+    background: var(--ink2);
+    color: var(--btn-fg);
+  }
+
+  .cta {
+    min-height: 54px;
+    border-radius: 12px;
+    background: linear-gradient(105deg, var(--acc), var(--cta-end));
+    color: var(--btn-fg);
+    font-weight: 700;
+    letter-spacing: .045em;
+    box-shadow: inset 0 -2px 0 #10030320;
+  }
+
+  .cta .ti {
+    flex: 0 0 auto;
+  }
+
+  button.secondary,
+  .chip,
+  .seg button {
+    background: var(--snow);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .chip {
+    border-radius: 999px;
+    font-weight: 500;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .chip .chip-ics {
+    flex: 0 0 auto;
+    color: var(--steel);
+  }
+
+  .chip.active,
+  .seg button[aria-pressed="true"] {
+    background: var(--ink2);
+    border-color: var(--ink2);
+    color: var(--btn-fg);
+  }
+
+  .chip.active .chip-ics {
+    color: inherit;
+  }
+
+  button:disabled {
+    opacity: 1;
+    background: var(--snow);
+    color: var(--steel);
+    border: 1px dashed var(--steel);
+    box-shadow: none;
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+    border-radius: 10px;
+  }
+
+  input::placeholder {
+    color: var(--steel);
+    opacity: 1;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--ink2);
+  }
+
+  :where(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 3px;
+  }
+
+  .rl-appbar :focus-visible,
+  .update-bar :focus-visible {
+    outline-color: var(--bar-fg);
+  }
+
+  .lc-fold > summary::after {
+    transition: none;
+  }
+
+  .secondary-details .score-card {
+    opacity: 1;
+  }
+
+  /* 統計列與今日推薦 */
+  .stats {
+    gap: 0;
+    margin: 16px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--snow);
+  }
+
+  .stat {
+    min-width: 0;
+    padding: 12px 6px;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .stat + .stat {
+    border-left: 1px solid var(--line);
+  }
+
+  .stat b {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .stat:nth-child(2) b {
+    color: var(--acc);
+  }
+
+  .stat span {
+    display: block;
+    margin-top: 3px;
+    color: var(--steel);
+    line-height: 1.45;
+  }
+
+  .pick {
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .pick > *,
+  .pick-l,
+  .pick-name,
+  .score-title,
+  .fc-cell,
+  .fc-day,
+  .gbox,
+  .cell,
+  .facts div,
+  .alt > :not(svg) {
+    min-width: 0;
+  }
+
+  .pick .secondary {
+    flex: 0 0 auto;
+    color: var(--ink2);
+    background: var(--surface);
+    border-color: var(--line);
+  }
+
+  .pick-l > .ti,
+  .card h2.h-ic > .ti,
+  .card h3.h-ic > .ti,
+  .score-icon,
+  .locbar > .i {
+    color: var(--acc);
+  }
+
+  .src {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    line-height: 1.6;
+  }
+
+  .info-link {
+    max-width: calc(100% + 16px);
+    white-space: normal;
+    color: var(--ink2);
+    font-weight: 600;
+  }
+
+  .info-link .ti {
+    flex: 0 0 auto;
+  }
+
+  .locbar {
+    border-left: 4px solid var(--acc);
+  }
+
+  .locbar .chg {
+    flex: 0 0 auto;
+    background: var(--surface);
+    color: var(--acc);
+    border-color: var(--acc);
+  }
+
+  /* 分數標籤沿用既有文字色，依級距加深底色 */
+  .sc-chip,
+  .fc-badge {
+    max-width: 100%;
+    border: 1px solid color-mix(in srgb, currentColor 40%, var(--surface));
+    border-radius: 7px;
+    background: color-mix(in srgb, currentColor 5%, var(--surface));
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-chip {
+    gap: 4px;
+    padding: 3px 9px;
+    flex-wrap: wrap;
+  }
+
+  .sc-chip b {
+    color: inherit;
+    font-weight: 800;
+  }
+
+  :is(.sc-chip, .fc-badge):is(
+    [style*="--t0"], [style*="--s0"]
+  ) {
+    background: var(--surface);
+    border-color: var(--line) !important;
+    color: var(--t0) !important;
+    font-weight: 500;
+  }
+
+  :is(.sc-chip, .fc-badge):is(
+    [style*="--t1"], [style*="--s1"]
+  ) {
+    background: color-mix(in srgb, var(--s1) 8%, var(--surface));
+    border-color: var(--s1) !important;
+    color: var(--t1) !important;
+  }
+
+  :is(.sc-chip, .fc-badge):is(
+    [style*="--t2"], [style*="--s2"]
+  ) {
+    background: color-mix(in srgb, var(--s2) 10%, var(--surface));
+    border-color: var(--s2) !important;
+    color: var(--t2) !important;
+    border-left-width: 4px;
+  }
+
+  :is(.sc-chip, .fc-badge):is(
+    [style*="--t3"], [style*="--s3"]
+  ),
+  .hero .pick .sc-chip:not(.na) {
+    background: var(--score-peak-bg) !important;
+    border-color: var(--score-peak-bg) !important;
+    color: var(--score-peak-fg) !important;
+    font-weight: 800;
+  }
+
+  .hero .pick .sc-chip:not(.na) b,
+  :is(.sc-chip, .fc-badge):is(
+    [style*="--t3"], [style*="--s3"]
+  ) b {
+    color: inherit !important;
+  }
+
+  .sc-chip.na {
+    background: var(--surface);
+    border: 1px dashed var(--steel);
+    color: var(--steel);
+  }
+
+  /* 天色時鐘與預測資料 */
+  .dial .dl,
+  .dial .ol,
+  .dial .c1,
+  .dial .c2,
+  .dial .c3 {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+  }
+
+  .dial .c3 {
+    fill: var(--acc);
+  }
+
+  .leg {
+    margin-top: 6px;
+    color: var(--steel);
+  }
+
+  .cell,
+  .gbox,
+  .alt,
+  .facts div {
+    background: var(--paper);
+    border-color: var(--line);
+  }
+
+  .cell {
+    border-radius: 12px;
+    padding: 12px 10px;
+  }
+
+  .cell .k {
+    color: var(--steel);
+    font-weight: 700;
+  }
+
+  .cell .k .sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .cell .big {
+    margin: 6px 0 3px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .cell .to {
+    line-height: 1.55;
+  }
+
+  .grid4 .cell:nth-child(1),
+  .grid4 .cell:nth-child(4) {
+    border-top: 3px solid var(--blue-band);
+  }
+
+  .grid4 .cell:nth-child(2),
+  .grid4 .cell:nth-child(3) {
+    border-top: 3px solid var(--gold-band);
+  }
+
+  .gbox .gl {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .score-card {
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .factor-bar {
+    background: var(--line);
+  }
+
+  .factor-bar > s {
+    background: var(--surface);
+  }
+
+  .track .tl {
+    fill: var(--track-label);
+    paint-order: stroke fill;
+    stroke: var(--moon);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  .track .ax {
+    paint-order: stroke fill;
+    stroke: var(--surface);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+  }
+
+  .fc-head,
+  .fc-item summary.fc-row,
+  .fc-item > .fc-row {
+    min-width: 0;
+  }
+
+  .fc-head > *,
+  .fc-row > *,
+  .seg > *,
+  .row > *,
+  .lab-row > *,
+  .lc-fold > summary > * {
+    min-width: 0;
+  }
+
+  .fc-cell .sc-chip {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .lab-tag {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .update-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--bar-fg);
+    background: var(--bar-bg);
+  }
+
+  .update-bar a {
+    color: var(--bar-fg);
+  }
+
+  /* 地圖控制項與彈窗 */
+  #mapView.leaflet-container {
+    background: var(--snow);
+    color: var(--ink);
+  }
+
+  #mapView .leaflet-popup-content-wrapper,
+  #mapView .leaflet-popup-tip,
+  #mapView .leaflet-bar a,
+  #mapView .leaflet-control-attribution {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  #mapView .leaflet-control-attribution a,
+  #mapView .leaflet-popup-close-button {
+    color: var(--ink2);
+  }
+
+  #mapView .leaflet-bar a.leaflet-disabled {
+    background: var(--snow);
+    color: var(--steel);
+  }
+
+  #mapView .leaflet-popup-content {
+    max-width: calc(100vw - 112px);
+    overflow-wrap: anywhere;
+  }
+
+  #mapView .leaflet-popup-content .popup-btn {
+    white-space: normal;
+  }
+
+  /* 夜拍模式的山徽、分享圖示與地圖圖磚 */
+  [data-theme="night"] .rl-mark,
+  [data-theme="night"] .rl-appbar :is(.lineShareFab, .reportFab) img,
+  [data-theme="night"] #mapView .leaflet-marker-icon {
+    filter: grayscale(1) sepia(1) saturate(5) hue-rotate(-50deg) brightness(.72);
+  }
+
+  [data-theme="night"] .rl-appbar :is(.lineShareFab, .reportFab) svg {
+    filter: grayscale(1) sepia(1) saturate(5) hue-rotate(-50deg) brightness(.75);
+  }
+
+  [data-theme="night"] .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) brightness(.5) sepia(1) saturate(5) hue-rotate(-50deg) brightness(.55);
+  }
+
+  [data-theme="night"] .leaflet-tile-pane,
+  [data-theme="night"] .leaflet-marker-pane {
+    background-color: transparent;
+  }
+
+  [data-theme="night"] .rl-appbar,
+  [data-theme="night"] nav,
+  [data-theme="night"] .cta {
+    box-shadow: none;
+  }
+
+  [data-theme="night"] .rl-appbar :is(.lineShareFab, .reportFab) {
+    border-color: var(--line);
+    background: var(--snow) !important;
+  }
+
+  /* 套用後調整：因子刻度條用藍（暖色只留給主按鈕與高分）、數值不掉行、夜拍地圖標記與圖例也轉暗紅 */
+  .factor-bar > i { background: var(--blue-band); }
+  [data-theme="night"] .factor-bar > i { background: var(--s2); }
+  .factor-label { gap: 10px; }
+  .factor-label b { flex: 0 0 auto; }
+  .gbox .at { word-break: keep-all; }
+  .alt .row2 b { flex: 0 0 auto; white-space: nowrap; }
+  /* 夜拍地圖：三級用紅色明暗分（暗＝低、亮＝高） */
+  [data-theme="night"] #mapView path[fill="#C3CCD6"] { fill: #4A1818; stroke: #8A3030; }
+  [data-theme="night"] .legend .dot[style*="#C3CCD6"] { background: #3A1212 !important; }
+  [data-theme="night"] #mapView path[fill="#5F7288"] { fill: #6B2020; }
+  [data-theme="night"] .legend .dot[style*="#5F7288"] { background: #6B2020 !important; }
+  [data-theme="night"] #mapView path[fill="#DF901E"] { fill: #C94040; }
+  [data-theme="night"] .legend .dot[style*="#DF901E"] { background: #C94040 !important; }
+  [data-theme="night"] #mapView path[fill="#DA3F30"] { fill: #FF9A9A; }
+  [data-theme="night"] .legend .dot[style*="#DA3F30"] { background: #FF9A9A !important; }
+  [data-theme="night"] #mapView .leaflet-overlay-pane path:not([fill="#C3CCD6"]) { stroke: #0B0303; }
+  [data-theme="night"] #mapView .leaflet-control-attribution svg { filter: grayscale(1) sepia(1) saturate(5) hue-rotate(-50deg) brightness(.6); }
+
+  /* 窄螢幕保留字級與觸控高度，讓長標籤換行 */
+  @media (max-width: 360px) {
+    .rl-appbar {
+      gap: 8px;
+    }
+
+    .rl-appbar .rl-spacer {
+      flex: 0 1 0;
+    }
+
+    .rl-appbar .rl-slogan {
+      line-height: 1.45;
+    }
+
+    .pick .secondary {
+      padding-inline: 12px;
+    }
+
+    .locbar {
+      gap: 8px;
+    }
+
+    .locbar .chg {
+      padding-inline: 12px;
+    }
+
+    .cell {
+      padding-inline: 8px;
+    }
+
+    .cell .sc-chip {
+      padding-inline: 6px;
+      gap: 3px;
+    }
+
+    .fc-cell .sc-chip,
+    .fc-cell .fc-badge {
+      padding-inline: 2px;
+      gap: 1px;
+      border-left-width: 1px;
+    }
+
+    .fc-cell .sc-chip {
+      display: flex;
+      width: 100%;
+    }
+
+    .fc-cell .fc-badge {
+      display: block;
+      text-align: center;
+    }
+
+    .fc-head,
+    .fc-item summary.fc-row,
+    .fc-item > .fc-row {
+      grid-template-columns: minmax(72px, 1.1fr)
+        repeat(var(--fc-cols, 3), minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .facts div {
+      padding-inline: 5px;
+    }
+
+    .alt {
+      gap: 8px;
+    }
+
+    .seg button {
+      padding-inline: 8px;
+    }
+
+    .info-link {
+      flex-wrap: wrap;
+    }
+  }
 </style>
 
 <!-- ── 分享預覽（稜線 App 分享卡系統 · 方案A 暖米白）─────────────────────
@@ -603,7 +1419,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     <div class="rl-slogan">最美的那道光，最值得你等。</div>
   </div>
   <span class="rl-spacer"></span>
-  <span class="ver">v0.31</span>
+  <span class="ver">v0.32</span>
 </header>
 
 <nav id="nav">
@@ -718,9 +1534,9 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       <h2>攝影熱點地圖</h2>
       <div id="mapView"></div>
       <div class="legend">
-        <span><i class="dot" style="background:#3F6B4F"></i>機率低</span>
-        <span><i class="dot" style="background:#DE9A45"></i>機率中</span>
-        <span><i class="dot" style="background:#A64B38"></i>機率高（>75）</span>
+        <span><i class="dot" style="background:#5F7288"></i>機率低</span>
+        <span><i class="dot" style="background:#DF901E"></i>機率中</span>
+        <span><i class="dot" style="background:#DA3F30"></i>機率高（>75）</span>
       </div>
       <p class="muted" id="mapStatus" style="margin-top:8px"></p>
     </div>
@@ -876,10 +1692,10 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
 
   // 地圖圖標用實色（Leaflet 的 SVG 屬性吃不到 CSS 變數）；無法判斷＝灰
   function scoreColor(score) {
-    if (score == null) return '#9AA8A4';
-    if (score > 75) return '#A64B38';
-    if (score > 40) return '#DE9A45';
-    return '#3F6B4F';
+    if (score == null) return '#C3CCD6';
+    if (score > 75) return '#DA3F30';
+    if (score > 40) return '#DF901E';
+    return '#5F7288';
   }
   // 2026-10-19 v0.19：狀態色改用主題 token（淺／深／夜拍各一組，對比 ≥4.5）。
   // 級距沿用 App 門檻 ≤40／41–75／>75（大景預警）；41–75 再分黃、橘兩格只是視覺分段，沒有新門檻。
