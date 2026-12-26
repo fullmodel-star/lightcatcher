@@ -51,33 +51,40 @@
   // (滿天雲=直接砍到0分，明顯不合理)拉到140%，滿天高雲(100%)現在落在合理的
   // 「偏高但不歸零」區間；「低雲也一起滿天」(貼地陰天)的情境仍由lowScore單獨砍到0
   // 分主導總分，不受這次調整影響。目前仍是單一真實案例校準，非精雕公式。
+  const FIERY_CALIB = 1.08;
   function fieryGlowScore(h) {
     const lack = missingOf(h, fieryGlowScore);
     if (lack.length) {
       return unknownResult(lack, {
-        lowCloud: { value: numOrNull(h.cloudLow), score: null, weight: 0.35 },
-        midHighCloud: { value: isNum(h.cloudMid) && isNum(h.cloudHigh) ? h.cloudMid + h.cloudHigh : null, score: null, weight: 0.35 },
-        humidity: { value: numOrNull(h.humidity), score: null, weight: 0.15 },
-        visibility: { value: numOrNull(h.visibility), score: null, weight: 0.15 }
+        lowCloud: { value: numOrNull(h.cloudLow), score: null, gate: true },
+        midHighCloud: { value: isNum(h.cloudMid) && isNum(h.cloudHigh) ? Math.round(h.cloudMid + h.cloudHigh - (h.cloudMid * h.cloudHigh) / 100) : null, score: null, gate: true },
+        humidity: { value: numOrNull(h.humidity), score: null, weight: 0.23 },
+        visibility: { value: numOrNull(h.visibility), score: null, weight: 0.12 }
       });
     }
-    const lowScore = h.cloudLow <= 10 ? 100
-      : h.cloudLow >= 30 ? Math.max(0, 40 - (h.cloudLow - 30) * 2)
-      : clampLerp(h.cloudLow, 10, 100, 30, 40);
-    const midHigh = h.cloudMid + h.cloudHigh;
-    const midHighScore = triangleScore(midHigh, 0, 40, 80, 140);
-    const humidityScore = h.humidity <= 50 ? 100 : clampLerp(h.humidity, 50, 100, 100, 0);
-    const visibilityScore = clampLerp(h.visibility, 5000, 0, 15000, 100);
-
-    const score = lowScore * 0.35 + midHighScore * 0.35 + humidityScore * 0.15 + visibilityScore * 0.15;
+    // 2026-12-26 v0.30：加法改成「必要條件相乘」。用 2026/7～12 新聞查證的 25 處次火燒雲回測後改寫：
+    //  - 舊公式中高雲只佔 35%，完全沒有中高雲（不可能燒）仍可拿到 72 分；現在沒有畫布就是 0 分。
+    //  - 舊公式把中雲＋高雲相加、超過 80% 就扣分，會誤殺「滿天高雲」的大景（10/22 全台多地高雲 80～94%）；
+    //    現在用隨機重疊算覆蓋率，35% 以上就算畫布足夠，只有厚的中雲（>50%）才打折。
+    //  - 能見度只當小幅修正：清晨模式常報 800～5000m 的低值，但當天實際拍到大景。
+    //  - 0.65／0.23／0.12 是調節項；CALIB 只是把分數刻度對齊全 App 共用的 75 分預警線，不影響排序。
+    // 樣本只有 9 個獨立日子，參數仍是估計值，之後要用新事件再驗。
+    const canvasCover = h.cloudMid + h.cloudHigh - (h.cloudMid * h.cloudHigh) / 100;
+    const midPass = clampLerp(h.cloudMid, 50, 1, 95, 0.3);
+    const midHighScore = clampLerp(canvasCover, 5, 0, 35, 100) * midPass;
+    const lowScore = clampLerp(h.cloudLow, 5, 100, 50, 0);
+    const humidityScore = clampLerp(h.humidity, 55, 100, 95, 0);
+    const visibilityScore = clampLerp(h.visibility, 4000, 0, 22000, 100);
+    const air = 0.65 + 0.23 * humidityScore / 100 + 0.12 * visibilityScore / 100;
+    const score = Math.min(100, FIERY_CALIB * 100 * (midHighScore / 100) * (lowScore / 100) * air);
     return {
       score: Math.round(score),
       alert: score > 75,
       breakdown: {
-        lowCloud: { value: h.cloudLow, score: Math.round(lowScore), weight: 0.35 },
-        midHighCloud: { value: midHigh, score: Math.round(midHighScore), weight: 0.35 },
-        humidity: { value: h.humidity, score: Math.round(humidityScore), weight: 0.15 },
-        visibility: { value: h.visibility, score: Math.round(visibilityScore), weight: 0.15 }
+        lowCloud: { value: h.cloudLow, score: Math.round(lowScore), gate: true },
+        midHighCloud: { value: Math.round(canvasCover), score: Math.round(midHighScore), gate: true },
+        humidity: { value: h.humidity, score: Math.round(humidityScore), weight: 0.23 },
+        visibility: { value: h.visibility, score: Math.round(visibilityScore), weight: 0.12 }
       }
     };
   }
@@ -279,27 +286,36 @@
   // h.moonIllumination缺省視為0(新月，不扣分)，向下相容沒有月相資料的呼叫端。
   // 地面濕度當「透明度」代理仍不夠精確(CSC官方定義透明度是整層大氣柱總水氣量，
   // 濕度另有獨立用途是提醒結露/鏡頭起霧)，但免費API目前沒有更好的替代資料源，暫留。
+  //
+  // 2026-12-26 v0.30：修兩個錯。
+  //  1. 舊版三層雲量取平均，低雲 100%（整片天被蓋住）只算 33%，新月乾燥夜還能拿 69 分。
+  //     現在低雲、中雲各自會遮天，用透光率相乘；高雲較薄、只算 0.4 的遮蔽（工程初值，樣本不足，待驗證）。
+  //     月相、濕度改成「天空看得到的前提下」的品質分；萬里無雲時分數跟舊版相同。
+  //  2. 月亮在地平線下就沒有月光害。看接下來 3 小時內月亮有多少比例在天上（h.moonUpShare 0～1）按比例扣；
+  //     不能只看入夜那一刻：滿月後兩三天入夜時月亮還沒出來，一小時後就把天照亮。不知道月亮高度時照舊用月相。
+  const HIGH_CLOUD_OPACITY = 0.4;
+  const moonLight = (h) => (isNum(h.moonIllumination) ? h.moonIllumination : 0) * (isNum(h.moonUpShare) ? h.moonUpShare : 1);
   function starsScore(h) {
     const lack = missingOf(h, starsScore);
     if (lack.length) {
-      const moon = isNum(h.moonIllumination) ? h.moonIllumination : 0;
+      const moon = moonLight(h);
       return unknownResult(lack, {
-        totalCloud: { value: null, score: null, weight: 0.55 },
+        totalCloud: { value: null, score: null, gate: true },
         moonPhase: { value: Math.round(moon * 100), score: null, weight: 0.25 },
         humidity: { value: numOrNull(h.humidity), score: null, weight: 0.2 }
       });
     }
-    const totalCloud = (h.cloudLow + h.cloudMid + h.cloudHigh) / 3;
-    const cloudScore = clampLerp(totalCloud, 0, 100, 60, 0);
+    const clear = (1 - h.cloudLow / 100) * (1 - h.cloudMid / 100) * (1 - HIGH_CLOUD_OPACITY * h.cloudHigh / 100);
+    const cloudScore = 100 * Math.max(0, Math.min(1, clear));
     const humidityScore = h.humidity <= 60 ? 100 : clampLerp(h.humidity, 60, 100, 95, 0);
-    const moonFraction = h.moonIllumination || 0;
+    const moonFraction = moonLight(h);
     const moonScore = clampLerp(moonFraction, 0, 100, 1, 0);
-    const score = cloudScore * 0.55 + moonScore * 0.25 + humidityScore * 0.2;
+    const score = (cloudScore / 100) * (55 + moonScore * 0.25 + humidityScore * 0.2);
     return {
       score: Math.round(score),
       alert: score > 75,
       breakdown: {
-        totalCloud: { value: Math.round(totalCloud), score: Math.round(cloudScore), weight: 0.55 },
+        totalCloud: { value: Math.round(100 - cloudScore), score: Math.round(cloudScore), gate: true },
         moonPhase: { value: Math.round(moonFraction * 100), score: Math.round(moonScore), weight: 0.25 },
         humidity: { value: h.humidity, score: Math.round(humidityScore), weight: 0.2 }
       }
@@ -420,6 +436,8 @@
   // 掛到 hourly 上讓 buildH 拿得到（逆溫要比較的是「這個地面」上方的氣壓層）
   function tagElevation(data) {
     if (data && data.hourly && Number.isFinite(data.elevation)) data.hourly.surface_elevation = data.elevation;
+    // 2026-12-26 v0.30：座標也掛上去，觀星要知道當時月亮在不在地平線上
+    if (data && data.hourly && isNum(data.latitude) && isNum(data.longitude)) data.hourly.site = { lat: data.latitude, lng: data.longitude };
     return data;
   }
 
@@ -444,6 +462,16 @@
     const data = tagElevation(await res.json());
     hourlyCache.set(hourlyKey(lat, lng, days), { t: Date.now(), data });
     return data;
+  }
+
+  // 從 date 起 3 小時內（每 30 分鐘取一次）月亮在地平線上的比例；沒有座標（舊資料、測試資料）回 undefined＝不知道
+  function moonUpShareAt(hourly, date) {
+    if (!hourly.site || !date) return undefined;
+    let up = 0;
+    for (let i = 0; i <= 6; i++) {
+      if (window.SunCalc.getMoonPosition(new Date(date.getTime() + i * 1800000), hourly.site.lat, hourly.site.lng).altitude > 0) up++;
+    }
+    return up / 7;
   }
 
   // 多個地點一次查（每批最多 50 點，URL 長度與 Open-Meteo 建議都在範圍內）。
@@ -517,7 +545,8 @@
       levels: levelsAt(hourly, [index], suffix),
       // 月相不受天氣模式影響，各成員共用同一個值，只是讓ensemble score計算跟
       // 真正顯示的分數(也含月相)口徑一致，不會系統性偏移confidence區間
-      moonIllumination: window.SunCalc.getMoonIllumination(new Date(hourly.time[index])).fraction
+      moonIllumination: window.SunCalc.getMoonIllumination(new Date(hourly.time[index])).fraction,
+      moonUpShare: moonUpShareAt(hourly, new Date(hourly.time[index]))
     };
   }
 
@@ -615,7 +644,8 @@
       windSpeed: wind === null ? null : wind / 3.6, // km/h -> m/s，PRD門檻(4m/s)用m/s
       surfaceElevation: isNum(hourly.surface_elevation) ? hourly.surface_elevation : undefined,
       levels: levelsAt(hourly, indices),
-      moonIllumination: refDate ? window.SunCalc.getMoonIllumination(refDate).fraction : undefined
+      moonIllumination: refDate ? window.SunCalc.getMoonIllumination(refDate).fraction : undefined,
+      moonUpShare: moonUpShareAt(hourly, refDate)
     };
   }
 

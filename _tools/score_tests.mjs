@@ -55,39 +55,31 @@ const BASE_SEA = { surfaceTemp: 15, upperTemp: 20, upperTemp850: 20.5, upperHumi
 const BASE_LIULI = { surfaceTemp: 10, upperTemp: 16, upperHumidity: 90, visibility: 1500, windSpeed: 1 };
 
 // =====================================================================
-section('[1] 火燒雲 fieryGlowScore（規則：weatherMath.js 註解＋2026-08-27 v0.9 校準）');
+section('[1] 火燒雲 fieryGlowScore（規則：weatherMath.js 註解＋2026-12-26 v0.30 回測改版）');
 {
   const g = (o) => WM.fieryGlowScore(Object.assign({}, BASE_GLOW, o));
-  // 低雲：≤10% 滿分、30% 剩 40、之後每 1% 扣 2 → 50% 歸零；整段不增
-  const lows = [0, 10, 20, 30, 40, 50, 80, 100];
+  // 2026-12-26 v0.30：畫布（中高雲）與低雲是必要條件，相乘；濕度、能見度只做小幅調整
+  const lows = [0, 5, 10, 20, 30, 50, 80, 100];
   const lowS = lows.map((v) => g({ cloudLow: v }).breakdown.lowCloud.score);
   console.log(`  樣本 低雲 ${lows.join('/')} → 子分 ${lowS.join('/')}（n=${lows.length}）`);
-  check('[1a] 低雲 ≤10% 子分 100', lowS[0] === 100 && lowS[1] === 100);
-  check('[1a] 低雲 30% 子分 40、50% 歸零', lowS[3] === 40 && lowS[5] === 0);
+  check('[1a] 低雲 ≤5% 子分 100、50% 以上歸零', lowS[0] === 100 && lowS[1] === 100 && lowS[5] === 0 && lowS[7] === 0);
   check('[1a] 低雲越多子分不增（單調）', lowS.every((v, i) => i === 0 || v <= lowS[i - 1]));
-  // 中高雲：triangleScore(midHigh, 0, 40, 80, 140)——40~80 滿分，0 與 ≥140 歸零，滿天高雲 100% 不歸零（08-27 案例）
-  const mh = [[0, 0], [20, 20], [40, 0], [40, 40], [80, 60], [100, 100], [140, 0]];
-  const mhS = mh.map(([m, h]) => g({ cloudMid: m, cloudHigh: h }).breakdown.midHighCloud.score);
-  console.log(`  樣本 中+高雲 ${mh.map(([m, h]) => m + h).join('/')} → 子分 ${mhS.join('/')}（n=${mh.length}）`);
-  check('[1b] 中高雲 0% 子分 0', mhS[0] === 0);
-  check('[1b] 中高雲 40% 與 80% 都滿分（v0.16 標籤 40-80%）', mhS[2] === 100 && mhS[3] === 100);
-  check('[1b] 中高雲 140% 歸零', mhS[6] === 0);
-  check('[1b] 中高雲 200%（滿天）不歸零（08-27：floorHi 100→140）', mhS[5] === 0 && g({ cloudMid: 50, cloudHigh: 50 }).breakdown.midHighCloud.score === 67,
-    `100%→${g({ cloudMid: 50, cloudHigh: 50 }).breakdown.midHighCloud.score}`);
-  // 08-27 真實案例的方向：低雲趨近 0、中高雲 97~100%，應達大景預警（原本只有 48 分）
-  const case827 = g({ cloudLow: 0, cloudMid: 50, cloudHigh: 49 });
-  check('[1c] 08-27 型態（低雲 0＋中高雲 99%）觸發大景預警', case827.alert === true && case827.score > 75, `score=${case827.score}`);
-  // 「完全陰天應低分」仍由低雲主導
+  check('[1a] 低雲 50% 以上總分 0（必要條件）', g({ cloudLow: 50 }).score === 0);
+  const canvas = (m, h) => g({ cloudMid: m, cloudHigh: h }).breakdown.midHighCloud;
+  check('[1b] 沒有中高雲：天氣再乾淨總分也是 0（舊版可到 72）', g({ cloudLow: 0, cloudMid: 0, cloudHigh: 0, humidity: 30, visibility: 30000 }).score === 0);
+  check('[1b] 覆蓋率 5% 以下 0、20% 一半、35% 滿分', canvas(0, 5).score === 0 && canvas(0, 20).score === 50 && canvas(0, 35).score === 100);
+  check('[1b] 中＋高雲用隨機重疊算覆蓋率（50/50→75%）', canvas(50, 50).value === 75);
+  check('[1b] 滿天高雲不扣分、滿天厚中雲打折', canvas(0, 100).score === 100 && canvas(100, 0).score === 30);
+  // 08-27 台北真實案例：低雲 0、中雲 0、高雲 98%
+  const case827 = g({ cloudLow: 0, cloudMid: 0, cloudHigh: 98, humidity: 75 });
+  check('[1c] 08-27 台北型態（低雲 0、高雲 98%）觸發大景預警', case827.alert === true && case827.score > 75, `score=${case827.score}`);
   const overcast = g({ cloudLow: 100, cloudMid: 50, cloudHigh: 50 });
-  check('[1c] 低雲也滿天（貼地陰天）低雲子分 0、不觸發預警（陰天由 lowScore 主導）', overcast.alert === false && overcast.breakdown.lowCloud.score === 0 && overcast.score < case827.score, `score=${overcast.score}`);
-  // 濕度 ≤50 滿分、100 歸零；能見度 5km 歸零、15km 滿分
-  check('[1d] 濕度 50% 滿分、100% 歸零、75% 一半', g({ humidity: 50 }).breakdown.humidity.score === 100 && g({ humidity: 100 }).breakdown.humidity.score === 0 && g({ humidity: 75 }).breakdown.humidity.score === 50);
-  check('[1d] 能見度 5km 歸零、15km 滿分、10km 一半', g({ visibility: 5000 }).breakdown.visibility.score === 0 && g({ visibility: 15000 }).breakdown.visibility.score === 100 && g({ visibility: 10000 }).breakdown.visibility.score === 50);
-  // 權重 0.35/0.35/0.15/0.15；alert 門檻 >75
-  const r = g({ cloudLow: 20, cloudMid: 10, cloudHigh: 10, humidity: 80, visibility: 8000 });
-  const b = r.breakdown;
-  const manual = Math.round(70 * 0.35 + 50 * 0.35 + 40 * 0.15 + 30 * 0.15);
-  check('[1e] 總分＝0.35低雲＋0.35中高雲＋0.15濕度＋0.15能見度（手算）', r.score === manual && b.lowCloud.weight === 0.35 && b.visibility.weight === 0.15, `score=${r.score} 手算=${manual}`);
+  check('[1c] 低雲也滿天（貼地陰天）0 分、不觸發預警', overcast.alert === false && overcast.score === 0, `score=${overcast.score}`);
+  check('[1d] 濕度 55% 滿分、95% 歸零、75% 一半', g({ humidity: 55 }).breakdown.humidity.score === 100 && g({ humidity: 95 }).breakdown.humidity.score === 0 && g({ humidity: 75 }).breakdown.humidity.score === 50);
+  check('[1d] 能見度 4km 歸零、22km 滿分、13km 一半', g({ visibility: 4000 }).breakdown.visibility.score === 0 && g({ visibility: 22000 }).breakdown.visibility.score === 100 && g({ visibility: 13000 }).breakdown.visibility.score === 50);
+  const r = g({ cloudLow: 23, cloudMid: 0, cloudHigh: 20, humidity: 75, visibility: 13000 });
+  const manual = Math.round(1.08 * 100 * 0.5 * 0.6 * (0.65 + 0.23 * 0.5 + 0.12 * 0.5));
+  check('[1e] 總分＝1.08×畫布×低雲×(0.65＋0.23濕度＋0.12能見度)（手算）', r.score === manual, `score=${r.score} 手算=${manual}`);
 }
 
 // =====================================================================
@@ -133,7 +125,7 @@ section('[2] 雲海 seaOfCloudsScore（規則：註解＋2026-08-27 門檻＋v0.
 }
 
 // =====================================================================
-section('[3] 觀星 starsScore（規則：註解＋2026-08-27 v0.10 加月相 25%）');
+section('[3] 觀星 starsScore（規則：註解＋2026-12-26 v0.30 遮蔽改相乘、月亮高度）');
 {
   const st = (o) => WM.starsScore(Object.assign({}, BASE_STARS, o));
   const moons = [0, 0.25, 0.5, 0.75, 1];
@@ -144,25 +136,37 @@ section('[3] 觀星 starsScore（規則：註解＋2026-08-27 v0.10 加月相 25
   check('[3a] 新月→滿月剛好扣 25 分（月相權重 25%）', ms[0] - ms[4] === 25, `${ms[0]}→${ms[4]}`);
   check('[3a] 月光缺省視為新月（向下相容）', st({}).score === st({ moonIllumination: 0 }).score);
   check('[3a] 晴空＋滿月不觸發大景預警、晴空＋新月觸發', st({ moonIllumination: 1 }).alert === false && st({ moonIllumination: 0 }).alert === true);
-  // 雲量：三層平均，0 滿分、60% 歸零；濕度 ≤60 滿分、95 歸零
-  check('[3b] 平均雲量 60% 雲量子分歸零、30% 一半', st({ cloudLow: 60, cloudMid: 60, cloudHigh: 60 }).breakdown.totalCloud.score === 0 && st({ cloudLow: 30, cloudMid: 30, cloudHigh: 30 }).breakdown.totalCloud.score === 50);
+  // 2026-12-26 v0.30：低／中雲會遮天，用透光率相乘；高雲只算 0.4；月相、濕度是「看得到天空」前提下的品質分
+  const cl = (l, m, h) => st({ cloudLow: l, cloudMid: m, cloudHigh: h });
+  check('[3b] 低雲或中雲全滿 → 0 分（舊版低雲全滿仍有 69 分）', cl(100, 0, 0).score === 0 && cl(0, 100, 0).score === 0 && cl(100, 100, 100).score === 0);
+  check('[3b] 高雲全滿仍透 6 成、同量低雲比高雲扣更多', cl(0, 0, 100).breakdown.totalCloud.score === 60 && cl(50, 0, 0).score < cl(0, 0, 50).score);
   check('[3b] 濕度 60% 滿分、95% 歸零', st({ humidity: 60 }).breakdown.humidity.score === 100 && st({ humidity: 95 }).breakdown.humidity.score === 0);
-  const r = st({ cloudLow: 30, cloudMid: 30, cloudHigh: 30, humidity: 77.5, moonIllumination: 0.4 });
-  const manual = Math.round(50 * 0.55 + 60 * 0.25 + 50 * 0.2);
-  check('[3c] 總分＝0.55雲量＋0.25月相＋0.2濕度（手算）', r.score === manual, `score=${r.score} 手算=${manual}`);
+  const r = st({ cloudLow: 20, cloudMid: 10, cloudHigh: 50, humidity: 77.5, moonIllumination: 0.4 });
+  const manual = Math.round(0.8 * 0.9 * 0.8 * (55 + 60 * 0.25 + 50 * 0.2));
+  check('[3c] 總分＝透光率×(55＋0.25月相＋0.2濕度)（手算）', r.score === manual, `score=${r.score} 手算=${manual}`);
+  check('[3e] 三小時內月亮都沒出來不扣月光、出來一半扣一半、不知道時照月相扣', st({ moonIllumination: 1, moonUpShare: 0 }).score === st({ moonIllumination: 0 }).score && st({ moonIllumination: 1, moonUpShare: 0.5 }).score === st({ moonIllumination: 0.5 }).score && st({ moonIllumination: 1, moonUpShare: 1 }).score === st({ moonIllumination: 1 }).score);
   // 與 App 串接：hourAtWindow 會依目標日期帶入 SunCalc 月相 → 同一組天氣，滿月夜分數低於新月夜
   const mk = (iso) => ({ time: [iso], cloudcover_low: [0], cloudcover_mid: [0], cloudcover_high: [0], relativehumidity_2m: [50], visibility: [20000], temperature_2m: [10], dewpoint_2m: [5], temperature_925hPa: [12], temperature_850hPa: [10], relativehumidity_925hPa: [80], windspeed_10m: [5] });
   const fullH = WM.hourAtWindow(mk('2026-10-26T20:00'), new Date('2026-10-26T20:00:00+08:00'));
   const newH = WM.hourAtWindow(mk('2026-10-10T20:00'), new Date('2026-10-10T20:00:00+08:00'));
   check('[3d] hourAtWindow 自動帶月相：10/26（氣象署「望」）分數低於 10/10（「朔」）', WM.starsScore(fullH).score < WM.starsScore(newH).score && fullH.moonIllumination > 0.95 && newH.moonIllumination < 0.05,
     `滿月 ${WM.starsScore(fullH).score}（月光 ${(fullH.moonIllumination * 100).toFixed(1)}%）／新月 ${WM.starsScore(newH).score}（${(newH.moonIllumination * 100).toFixed(1)}%）`);
+  // [3f] 串接：滿月後的 10/28 台北，hourAtWindow 依座標算三小時內月亮在天上的比例
+  {
+    const day = new Date('2026-10-28T00:00:00+08:00');
+    const rise = SC.getMoonTimes(day, 25.03, 121.56).rise;
+    const at = (min) => { const d = new Date(+rise + min * 60000); const w = mk(d.toISOString()); w.site = { lat: 25.03, lng: 121.56 }; return WM.hourAtWindow(w, d); };
+    const before = at(-240), soon = at(-60), after = at(60);
+    const sc = [before, soon, after].map((h) => WM.starsScore(h).score);
+    check('[3f] 月出前 4 小時不扣、前 1 小時就要扣大半（不可只看當下）、月出後全扣', before.moonUpShare === 0 && soon.moonUpShare > 0.5 && soon.moonUpShare < 1 && after.moonUpShare === 1 && sc[0] > sc[1] && sc[1] > sc[2], sc.join('／'));
+  }
 }
 
 // =====================================================================
 section('[4] 藍調時刻 blueHourScore 與 琉璃光 liuliGuangScore（規則：README 2026-08 兩段＋註解）');
 {
   const bl = (o) => WM.blueHourScore(Object.assign({}, BASE_BLUE, o));
-  check('[4a] 平均雲量 70% 雲量子分歸零（比觀星 60% 寬鬆）', bl({ cloudLow: 70, cloudMid: 70, cloudHigh: 70 }).breakdown.totalCloud.score === 0 && WM.starsScore({ cloudLow: 65, cloudMid: 65, cloudHigh: 65, humidity: 50 }).breakdown.totalCloud.score === 0 && bl({ cloudLow: 65, cloudMid: 65, cloudHigh: 65 }).breakdown.totalCloud.score > 0);
+  check('[4a] 平均雲量 70% 雲量子分歸零', bl({ cloudLow: 70, cloudMid: 70, cloudHigh: 70 }).breakdown.totalCloud.score === 0 && bl({ cloudLow: 65, cloudMid: 65, cloudHigh: 65 }).breakdown.totalCloud.score > 0);
   check('[4a] 濕度 60% 滿分、90% 歸零', bl({ humidity: 60 }).breakdown.humidity.score === 100 && bl({ humidity: 90 }).breakdown.humidity.score === 0);
   const r = bl({ cloudLow: 35, cloudMid: 35, cloudHigh: 35, visibility: 10000, humidity: 75 });
   check('[4a] 總分＝0.5雲量＋0.3能見度＋0.2濕度（手算）', r.score === Math.round(50 * 0.5 + 50 * 0.3 + 50 * 0.2), `score=${r.score}`);
@@ -396,7 +400,7 @@ const SPOTS = fx('data/spots.json').spots;
 async function browserTests() {
   section('[11] 瀏覽器：首頁「今日推薦」vs 詳細頁「大景機率」同景點同時刻分數一致（v0.11 修過的 bug）＋缺資料畫面');
   const require = createRequire(import.meta.url);
-  const puppeteer = require('C:/Users/c0787/Desktop/App專案/02_其他App/700_學習計畫日曆/node_modules/puppeteer-core');
+  const puppeteer = require(path.join(ROOT, '..', '..', '04_管理工具', '09_體驗評分', 'node_modules', 'puppeteer-core'));
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
   const server = http.createServer((req, res) => {
     const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -499,13 +503,13 @@ async function browserTests() {
     const now = new Date();
     const tmr = new Date(now); tmr.setDate(tmr.getDate() + 1);
     const T = WM.getGoldenBlueHours(now, p.lat, p.lng), T1 = WM.getGoldenBlueHours(tmr, p.lat, p.lng);
-    const target = { glow: T.duskGolden.start, stars: T.night, liuli: T.night, blue: T.duskBlue.start, sea: T1.dawnGolden.start }[p.kind];
-    const fn = { glow: WM.fieryGlowScore, stars: WM.starsScore, liuli: WM.liuliGuangScore, blue: WM.blueHourScore, sea: WM.seaOfCloudsScore }[p.kind];
+    const target = { glow: T.duskGolden.start, glowam: T1.dawnGolden.start, stars: T.night, liuli: T.night, blue: T.duskBlue.start, sea: T1.dawnGolden.start }[p.kind];
+    const fn = { glow: WM.fieryGlowScore, glowam: WM.fieryGlowScore, stars: WM.starsScore, liuli: WM.liuliGuangScore, blue: WM.blueHourScore, sea: WM.seaOfCloudsScore }[p.kind];
     const data = await WM.fetchHourlyWeather(p.lat, p.lng);
     return fn(WM.hourAtWindow(data.hourly, target)).score;
   }, p);
 
-  const LABEL = { glow: '火燒雲', sea: '雲海', stars: '觀星', blue: '藍調時刻', liuli: '琉璃光' };
+  const LABEL = { glow: '傍晚火燒雲', glowam: '清晨火燒雲', sea: '雲海', stars: '觀星', blue: '藍調時刻', liuli: '琉璃光' };
   const KIND_BY_LABEL = Object.fromEntries(Object.entries(LABEL).map(([k, v]) => [v, k]));
 
   const kindsSeen = new Set();

@@ -281,6 +281,10 @@
   /* 三日預測：表頭＋可展開列 */
   .fc-head,.fc-item summary.fc-row,.fc-item > .fc-row{display:grid;grid-template-columns:minmax(84px,1.2fr) repeat(var(--fc-cols,3),minmax(0,1fr));align-items:center;gap:6px}
   .fc-head{font-size:13px;color:var(--steel);padding:2px 0 6px;border-bottom:1px solid var(--line)}
+  /* 2026-12-26 v0.30：火燒雲分清晨／傍晚後最多四欄四格——標題不拆字、手機儀表排 2×2、窄手機縮小日期欄 */
+  .gbox .gl span,.fc-head span{word-break:keep-all}
+  @media (max-width:560px){.gg.gg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:360px){.fc-head,.fc-item summary.fc-row,.fc-item > .fc-row{grid-template-columns:minmax(72px,1.1fr) repeat(var(--fc-cols,3),minmax(0,1fr));gap:4px}}
   .fc-day{width:auto}
   .fc-day small{display:block;color:var(--steel);font-weight:500;font-size:13px}
   .fc-cell{text-align:left}
@@ -595,7 +599,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     <div class="rl-slogan">最美的那道光，最值得你等。</div>
   </div>
   <span class="rl-spacer"></span>
-  <span class="ver">v0.29</span>
+  <span class="ver">v0.30</span>
 </header>
 
 <nav id="nav">
@@ -721,13 +725,14 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   <section data-view="about">
     <div class="card" id="section-glow">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-flame"/></svg>火燒雲指數（日出／日落）</h2>
-      <p class="muted">看的是「有沒有雲能反射夕陽的紅光」，不是雲越少越好：</p>
+      <p class="muted">看的是「有沒有雲能被低角度的陽光染紅」，不是雲越少越好。清晨、傍晚分開算；前兩項是必要條件，缺一個就不會有高分：</p>
       <ul class="muted" style="padding-left:18px;margin:6px 0">
-        <li><b>低雲量 35%</b>：低雲會直接擋住地平線的陽光，&lt;10%最佳，&gt;30%大幅扣分</li>
-        <li><b>中高雲量 35%</b>：40~80%最佳，滿天雲也可能出大景(2026-08-27校準)——只要低雲夠少讓陽光能從低角度照到雲底反射，中高雲鋪滿整片天空常常才是最壯觀的「燒」起來的紅光；完全無雲拍不到</li>
-        <li><b>濕度 15%</b>：空氣越乾越通透，色彩越飽和</li>
-        <li><b>能見度 15%</b>：&gt;15km加分，霧霾會讓顏色混濁</li>
+        <li><b>中高雲覆蓋（必要）</b>：天空的「畫布」，35%以上就足夠，滿天高雲也可能出大景；低於5%幾乎沒東西可燒，直接0分。中雲超過50%會越來越厚、擋光，開始打折</li>
+        <li><b>低雲量（必要）</b>：低雲會直接擋住地平線的陽光，5%以下最佳，50%以上歸零</li>
+        <li><b>濕度（小幅調整）</b>：空氣越乾越通透，色彩越飽和</li>
+        <li><b>能見度（小幅調整）</b>：霧霾會讓顏色混濁；清晨的預報能見度常偏低，所以影響放得很小</li>
       </ul>
+      <p class="muted">2026-12-26 用今年下半年新聞報導過的火燒雲（9天、25處次）重新校準，案例還不多，分數仍是方向性估計。算不出太陽方向遠處的雲會不會擋光。</p>
     </div>
     <div class="card" id="section-sea">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-cloud"/></svg>雲海指數＋雲海高度</h2>
@@ -742,7 +747,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     </div>
     <div class="card" id="section-stars">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-moon-stars"/></svg>觀星指數</h2>
-      <p class="muted">總雲量(55%，越少越好)＋月相(25%，2026-08-27新增——滿月會讓觀星體驗大幅變差，接近新月才最佳)＋濕度代表的霾害程度(20%)。這個指數仍<b>不考慮市區人造光害</b>，只算了月光，市區觀星實際感受會比分數差很多。</p>
+      <p class="muted">先看雲會不會遮住星空：低雲、中雲整片蓋住就是0分，較薄的高雲只算四成遮蔽；看得到天空的前提下，再扣月光(最多25分，滿月最差；只算入夜後3小時內月亮在天上的時間)和濕度代表的霾害(最多20分)。這個指數仍<b>不考慮市區人造光害</b>，只算了月光，市區觀星實際感受會比分數差很多。</p>
     </div>
     <div class="card" id="section-blue">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-sun-moon"/></svg>藍調時刻與黃金時刻怎麼定義</h2>
@@ -1238,15 +1243,18 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   // 不同使用者各自的瀏覽器各跑各的，不是全站共用同一份結果。
   // 2026-10-19 v0.19：v1→v2，舊快取的雲海分數含高山假逆溫、藍調時刻是舊定義，當天直接重算
   // 2026-10-20 v0.22：v2→v3，雲海改看機位下方逆溫，舊快取的高山雲海分數是 v0.19 判準
-  const DAILY_PICKS_KEY = 'lc_daily_picks_v3';
+  // 2026-12-26 v0.30：v3→v4，火燒雲、觀星公式改版＋清晨火燒雲
+  const DAILY_PICKS_KEY = 'lc_daily_picks_v4';
   const KIND_META = {
-    glow: { icon: 'flame', label: '火燒雲', scoreFn: window.WeatherMath.fieryGlowScore },
+    // 2026-12-26 v0.30：火燒雲分清晨、傍晚兩段（回測 9 個大景日有 6 個在清晨，舊版只算傍晚，連日出景點也拿傍晚的資料）
+    glowam: { icon: 'flame', label: '清晨火燒雲', scoreFn: window.WeatherMath.fieryGlowScore },
+    glow: { icon: 'flame', label: '傍晚火燒雲', scoreFn: window.WeatherMath.fieryGlowScore },
     sea: { icon: 'cloud', label: '雲海', scoreFn: window.WeatherMath.seaOfCloudsScore },
     stars: { icon: 'moon-stars', label: '觀星', scoreFn: window.WeatherMath.starsScore },
     blue: { icon: 'sun-moon', label: '藍調時刻', scoreFn: window.WeatherMath.blueHourScore },
     liuli: { icon: 'diamond', label: '琉璃光', scoreFn: window.WeatherMath.liuliGuangScore }
   };
-  const TYPE_TO_KIND = { sunrise: 'glow', sunset: 'glow', sea_of_clouds: 'sea', stars: 'stars', liuli_guang: 'liuli' };
+  const TYPE_TO_KIND = { sunrise: 'glowam', sunset: 'glow', sea_of_clouds: 'sea', stars: 'stars', liuli_guang: 'liuli' };
 
   function todayKey() {
     const d = new Date();
@@ -1268,7 +1276,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   }
 
   // 找「下一次」該現象的時間點：今天的還沒過(含1小時緩衝)就用今天，過了就用明天。
-  // 火燒雲抓傍晚黃金時刻、雲海抓清晨黎明、觀星/琉璃光都需要真正入夜(天文昏影結束)才看得到，
+  // 火燒雲分清晨、傍晚黃金時刻、雲海抓清晨黎明、觀星/琉璃光都需要真正入夜(天文昏影結束)才看得到，
   // 藍調時刻一天有晨昏兩段，取離現在最近的下一段(邏輯比照倒數計時器的nextEvent)。
   function nextPhenomenonTime(lat, lng, kind) {
     const now = new Date();
@@ -1285,7 +1293,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     } else if (kind === 'stars' || kind === 'liuli') {
       candidates = [today.night, tomorrow.night]; // 天文昏影結束（−18°），不再借藍調的結束時間
     } else {
-      const field = { glow: 'duskGolden', sea: 'dawnGolden' }[kind];
+      const field = { glow: 'duskGolden', glowam: 'dawnGolden', sea: 'dawnGolden' }[kind];
       candidates = [today[field].start, tomorrow[field].start];
     }
     const valid = candidates.filter(isValid).sort((a, b) => a - b);
@@ -1495,7 +1503,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   }
 
   // 某時刻的分數（沿用 scoreAtTarget）；回傳 chip HTML
-  const KIND_SHORT = { blue: '藍調', sea: '雲海', glow: '火燒雲', stars: '觀星', liuli: '琉璃光' };
+  const KIND_SHORT = { blue: '藍調', sea: '雲海', glowam: '火燒雲', glow: '火燒雲', stars: '觀星', liuli: '琉璃光' };
   function scoreChip(kind, at) {
     const name = KIND_SHORT[kind];
     if (!lastWeather) return `<span class="sc-chip na">${name} …</span>`;
@@ -1509,13 +1517,13 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     const el = document.getElementById('dialCells');
     const cells = [
       { name: '晨間藍調', w: t.dawnBlue, v: '--blue-band', extra: '', kind: 'blue' },
-      { name: '晨間黃金', w: t.dawnGolden, v: '--gold-band', extra: `・日出 ${hhmm(t.sunrise)}`, kind: 'sea' },
+      { name: '晨間黃金', w: t.dawnGolden, v: '--gold-band', extra: `・日出 ${hhmm(t.sunrise)}`, kind: 'sea', kind2: 'glowam' },
       { name: '傍晚黃金', w: t.duskGolden, v: '--gold-band', extra: `・日落 ${hhmm(t.sunset)}`, kind: 'glow' },
       { name: '傍晚藍調', w: t.duskBlue, v: '--blue-band', extra: '', kind: 'blue' }
     ];
     el.innerHTML = cells.map((c) => `<div class="cell"><div class="k"><span class="sw" style="background:var(${c.v})"></span>${c.name}</div>
       <div class="big m">${hhmm(c.w.start)}</div><div class="to m">→ ${hhmm(c.w.end)}${c.extra}</div>
-      ${validDate(c.w.start) ? scoreChip(c.kind, c.w.start) : '<span class="sc-chip na">今天沒有</span>'}</div>`).join('');
+      ${validDate(c.w.start) ? scoreChip(c.kind, c.w.start) + (c.kind2 ? ' ' + scoreChip(c.kind2, c.w.start) : '') : '<span class="sc-chip na">今天沒有</span>'}</div>`).join('');
   }
 
   // 日月軌跡：高度角對時間，背景＝天空色
@@ -1618,16 +1626,19 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     return s + '</svg>';
   }
 
-  const KIND_ICON = { glow: 'flame', sea: 'cloud', stars: 'moon-stars', liuli: 'diamond', blue: 'sun-moon' };
-  const KIND_PART = { glow: '傍晚', sea: '清晨', stars: '入夜', liuli: '入夜', blue: '' };
+  const KIND_ICON = { glowam: 'flame', glow: 'flame', sea: 'cloud', stars: 'moon-stars', liuli: 'diamond', blue: 'sun-moon' };
+  const KIND_PART = { glowam: '清晨', glow: '傍晚', sea: '清晨', stars: '入夜', liuli: '入夜', blue: '' };
 
   // 大景機率卡：每個主打現象「下一次」目標時刻的分數儀表＋雲海高度計＋因子刻度條
   function renderTargets(data, groundElevationM) {
     const el = document.getElementById('blueHourScoreLine');
     const kinds = selectedSpot
       ? [...new Set(selectedSpot.types.map((t) => TYPE_TO_KIND[t]).filter(Boolean))]
-      : ['glow', 'sea', 'stars'];
-    const order = ['glow', 'sea', 'stars', 'liuli'];
+      : ['glowam', 'glow', 'sea', 'stars'];
+    // 日出／日落景點都把清晨、傍晚兩段列出來：大面積火燒雲整片天都看得到，不只朝陽或夕陽那一側
+    if (kinds.includes('glow') && !kinds.includes('glowam')) kinds.push('glowam');
+    if (kinds.includes('glowam') && !kinds.includes('glow')) kinds.push('glow');
+    const order = ['glowam', 'glow', 'sea', 'stars', 'liuli'];
     kinds.sort((a, b) => order.indexOf(a) - order.indexOf(b));
     const items = [];
     kinds.forEach((kind) => {
@@ -1638,19 +1649,19 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     const boxes = items.map(({ kind, target, r }) => {
       const meta = KIND_META[kind];
       if (!r) {
-        return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}${meta.label}</div>${gaugeSvg(null, meta.label)}<div class="sc m" style="color:var(--steel)">—</div><div class="at">超出預報範圍</div></div>`;
+        return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(null, meta.label)}<div class="sc m" style="color:var(--steel)">—</div><div class="at">超出預報範圍</div></div>`;
       }
       const sc = r.result.score;
       const when = `${md(target)} ${hhmm(target)} ${KIND_PART[kind]}`;
       if (sc == null) {
-        return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}${meta.label}</div>${gaugeSvg(null, meta.label)}<div class="sc m" style="color:var(--steel)">?</div><div class="st" style="color:var(--steel)">無法判斷</div><div class="at m">${when}</div><p class="why">${esc(r.result.reason || '缺資料')}</p></div>`;
+        return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(null, meta.label)}<div class="sc m" style="color:var(--steel)">?</div><div class="st" style="color:var(--steel)">無法判斷</div><div class="at m">${when}</div><p class="why">${esc(r.result.reason || '缺資料')}</p></div>`;
       }
       const st = statusOf(sc);
-      return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}${meta.label}</div>${gaugeSvg(sc, meta.label)}<div class="sc m" style="color:var(--t${st})">${sc}</div><div class="st" style="color:var(--t${st})">${STATUS_WORD[st]}</div><div class="at m">${when}</div></div>`;
+      return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(sc, meta.label)}<div class="sc m" style="color:var(--t${st})">${sc}</div><div class="st" style="color:var(--t${st})">${STATUS_WORD[st]}</div><div class="at m">${when}</div></div>`;
     }).join('');
     let extra = '';
     // 因子區塊順序：雲海（含高度計）先、火燒雲、觀星、琉璃光——同樣稿
-    const extraOrder = ['sea', 'glow', 'stars', 'liuli'];
+    const extraOrder = ['sea', 'glowam', 'glow', 'stars', 'liuli'];
     items.slice().sort((a, b) => extraOrder.indexOf(a.kind) - extraOrder.indexOf(b.kind)).forEach(({ kind, target, r }) => {
       if (!r) return;
       const b = r.result.breakdown;
@@ -1667,9 +1678,9 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
         }
         extra += seaLayerNote(r.result);
         extra += `<div class="sub2">${ic('cloud')}雲海因子・<span class="m">${hhmm(target)}</span></div>${seaFactorsHtml(b)}`;
-      } else if (kind === 'glow') {
-        if (r.result.score == null) extra += unknownNote('火燒雲', r.result);
-        extra += `<div class="sub2">${ic('flame')}火燒雲因子・<span class="m">${hhmm(target)}</span></div>${glowFactorsHtml(b)}`;
+      } else if (kind === 'glow' || kind === 'glowam') {
+        if (r.result.score == null) extra += unknownNote(KIND_META[kind].label, r.result);
+        extra += `<div class="sub2">${ic('flame')}${KIND_META[kind].label}因子・<span class="m">${hhmm(target)}</span></div>${glowFactorsHtml(b)}`;
       } else if (kind === 'stars') {
         if (r.result.score == null) extra += unknownNote('觀星', r.result);
         extra += `<div class="sub2">${ic('moon-stars')}觀星因子・<span class="m">${hhmm(target)}</span></div>${starsFactorsHtml(b)}`;
@@ -1678,7 +1689,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
         extra += `<div class="sub2">${ic('diamond')}琉璃光因子・<span class="m">${hhmm(target)}</span></div>${liuliFactorsHtml(b)}`;
       }
     });
-    el.innerHTML = `<div class="gg">${boxes}</div>${extra}`;
+    el.innerHTML = `<div class="gg${items.length === 4 ? ' gg4' : ''}">${boxes}</div>${extra}`;
   }
 
   // ---- 黃金/藍調時刻倒數（v0.19 起畫在天色時鐘中央） ----
@@ -1754,7 +1765,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   }
   function glowFactorsHtml(b) {
     return factorBar('低雲量(越低越好)', valOr(b.lowCloud.value, (v) => v + '%'), b.lowCloud.score) +
-      factorBar('中高雲量(40-80%最佳)', valOr(b.midHighCloud.value, (v) => Math.min(100, v) + '%'), b.midHighCloud.score) +
+      factorBar('中高雲覆蓋(35%以上最佳，中雲太厚會打折)', valOr(b.midHighCloud.value, (v) => v + '%'), b.midHighCloud.score) +
       factorBar('濕度(越低越通透)', valOr(b.humidity.value, (v) => Math.round(v) + '%'), b.humidity.score) +
       factorBar('能見度', valOr(b.visibility.value, (v) => Math.round(v / 1000) + ' km'), b.visibility.score);
   }
@@ -1768,8 +1779,8 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       factorBar('地表風速(靜穩最佳)', fmtNum(b.windSpeed.value, 1, ' m/s'), b.windSpeed.score);
   }
   function starsFactorsHtml(b) {
-    return factorBar('總雲量', valOr(b.totalCloud.value, (v) => v + '%'), b.totalCloud.score) +
-      factorBar('月相亮度', valOr(b.moonPhase.value, (v) => v + '%'), b.moonPhase.score) +
+    return factorBar('遮住星空的雲(薄的高雲只算四成)', valOr(b.totalCloud.value, (v) => v + '%'), b.totalCloud.score) +
+      factorBar('月光(接下來3小時，月亮沒出來＝0%)', valOr(b.moonPhase.value, (v) => v + '%'), b.moonPhase.score) +
       factorBar('濕度(霾害程度)', valOr(b.humidity.value, (v) => Math.round(v) + '%'), b.humidity.score);
   }
   function liuliFactorsHtml(b) {
@@ -1898,7 +1909,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   }
 
   // 每個現象抓自己那天真正合理的時刻，不是全部套同一個傍晚時間點——
-  // 火燒雲看傍晚黃金時刻、雲海看當天清晨黎明、觀星/琉璃光看當天入夜後，
+  // 火燒雲看清晨與傍晚黃金時刻、雲海看當天清晨黎明、觀星/琉璃光看當天入夜後，
   // 這樣點開明細看到的因子拆解才對得起分數（之前全部用傍晚一個時間點算，
   // 雲海/觀星/琉璃光的細節其實是錯誤時段的數據，只是沒有攤開來看不會發現）。
   function scoreAtTarget(data, target, scoreFn) {
@@ -1920,12 +1931,10 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     const showStars = !types || types.includes('stars');
     // 琉璃光跟其他三個不同：只在明確標記的地點顯示，不當「沒選景點時全部都算」的預設項目
     const showLiuli = !!(types && types.includes('liuli_guang'));
-    const glowLabel = (types && types.includes('sunrise') ? '日出' : '日落') + '火燒雲指數';
-
-    // 2026-10-19 v0.19：改成表格式（表頭＋每天一列，點開看因子拆解）；欄位順序同樣稿：雲海 清晨／火燒雲 傍晚／觀星 入夜
+    // 2026-10-19 v0.19：改成表格式（表頭＋每天一列，點開看因子拆解）；欄位順序：雲海 清晨／火燒雲 清晨、傍晚（v0.30）／觀星 入夜
     const cols = [];
     if (showSea) cols.push({ kind: 'sea', head: '雲海 清晨' });
-    if (showGlow) cols.push({ kind: 'glow', head: '火燒雲 傍晚' });
+    if (showGlow) cols.push({ kind: 'glowam', head: '火燒雲 清晨' }, { kind: 'glow', head: '火燒雲 傍晚' });
     if (showStars) cols.push({ kind: 'stars', head: '觀星 入夜' });
     if (showLiuli) cols.push({ kind: 'liuli', head: '琉璃光 入夜' });
 
@@ -1937,7 +1946,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       const glowTarget = times.duskGolden.start instanceof Date && !Number.isNaN(times.duskGolden.start.getTime()) ? times.duskGolden.start : times.sunset;
       const seaTarget = times.dawnGolden.start instanceof Date && !Number.isNaN(times.dawnGolden.start.getTime()) ? times.dawnGolden.start : times.sunrise;
       const nightTarget = times.night; // 天文昏影結束（−18°）
-      const targetOf = { glow: glowTarget, sea: seaTarget, stars: nightTarget, liuli: nightTarget };
+      const targetOf = { glowam: seaTarget, glow: glowTarget, sea: seaTarget, stars: nightTarget, liuli: nightTarget };
 
       const cells = [];
       const details = [];
@@ -1948,7 +1957,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
         any = true;
         const sc = r.result.score;
         cells.push(`<div class="fc-cell" title="${KIND_META[c.kind].label} ${hhmm(targetOf[c.kind])}">${badge(sc, `<b class="m">${sc == null ? '?' : sc}</b>`)}</div>`);
-        if (c.kind === 'glow') details.push(renderGlowCard(r.result, glowLabel));
+        if (c.kind === 'glow' || c.kind === 'glowam') details.push(renderGlowCard(r.result, KIND_META[c.kind].label + '指數'));
         if (c.kind === 'sea') details.push(renderSeaCard(r.result, r.h, groundElevationM));
         if (c.kind === 'stars') details.push(renderStarsCard(r.result));
         if (c.kind === 'liuli') details.push(renderLiuliCard(r.result));
@@ -1964,7 +1973,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       </details>`);
     }
     container.style.setProperty('--fc-cols', cols.length);
-    container.innerHTML = `<div class="fc-head"><span></span>${cols.map((c) => `<span>${c.head}</span>`).join('')}</div>` + items.join('');
+    container.innerHTML = `<div class="fc-head"><span></span>${cols.map((c) => `<span>${c.head.replace(' ', '<br>')}</span>`).join('')}</div>` + items.join('');
   }
 
   // 氣象署即時觀測交叉驗證：跟我們自己算出來的預測放在一起對照，

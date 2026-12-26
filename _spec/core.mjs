@@ -184,17 +184,16 @@ function check(name, cond) {
   check('[9] memberCount正確', confDiverse.memberCount === 5);
 }
 
-// [10] 火燒雲中高雲甜蜜區間：UI 因子標籤要跟公式實際滿分區間一致（2026-10-12：標籤曾停在舊的 40-70%）
+// [10] 火燒雲中高雲覆蓋：UI 因子標籤要跟公式實際滿分起點一致（2026-12-26 v0.30：35% 以上滿分、滿天高雲不扣）
 {
-  const sub = (mh) => WM.fieryGlowScore({ cloudLow: 0, cloudMid: mh, cloudHigh: 0, humidity: 40, visibility: 20000 }).breakdown.midHighCloud.score;
-  const lo = 40, hi = 80;
-  check('[10] 下緣 40% 滿分', sub(lo) === 100);
-  check('[10] 上緣 80% 滿分', sub(hi) === 100);
-  check('[10] 低於下緣不滿分', sub(lo - 5) < 100);
-  check('[10] 高於上緣不滿分', sub(hi + 5) < 100);
+  const sub = (hi) => WM.fieryGlowScore({ cloudLow: 0, cloudMid: 0, cloudHigh: hi, humidity: 40, visibility: 20000 }).breakdown.midHighCloud.score;
+  check('[10] 35% 滿分、30% 不滿分', sub(35) === 100 && sub(30) < 100);
+  check('[10] 滿天高雲仍滿分', sub(100) === 100);
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  check('[10] UI 標籤寫 40-80%最佳', html.includes(`中高雲量(${lo}-${hi}%最佳)`));
-  check('[10] UI 沒殘留舊的 40-70%', !html.includes('中高雲量(40-70%'));
+  check('[10] UI 標籤寫 35%以上最佳', html.includes('中高雲覆蓋(35%以上最佳'));
+  check('[10] UI 沒殘留舊的 40-80%／40~80%', !/40[-~]80%/.test(html));
+  check('[10] 未來三日有清晨、傍晚兩個火燒雲欄位', html.includes("head: '火燒雲 清晨'") && html.includes("head: '火燒雲 傍晚'"));
+  check('[10] 日出景點用清晨資料、日落景點用傍晚資料', html.includes("sunrise: 'glowam', sunset: 'glow'"));
 }
 
 // ===== 2026-10-19 v0.19 三個計算修正（老闆裁示）＋ 天色時鐘 UI 守門 =====
@@ -364,7 +363,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   check('[14] 字型授權檔隨 App', fs.existsSync(path.join(root, 'vendor', 'jetbrains-mono', 'LICENSE.txt')));
   check('[14] Tabler 授權檔隨 App', fs.existsSync(path.join(root, 'vendor', 'tabler-icons.LICENSE.txt')));
   // 2026-10-20 v0.22：v2→v3（雲海改看機位下方，舊快取的高山雲海分數是 v0.19 判準），條件同樣是「有升版」
-  check('[14] 今日推薦快取升版（舊分數含假逆溫）', html19.includes("'lc_daily_picks_v3'") && !html19.includes("'lc_daily_picks_v2'"));
+  check('[14] 今日推薦快取升版（v0.30 公式改版）', html19.includes("'lc_daily_picks_v4'") && !html19.includes("'lc_daily_picks_v3'"));
 }
 
 // [15] 2026-10-20 v0.22（老闆裁示）：腳下的雲海看「機位下方」的逆溫
