@@ -533,6 +533,84 @@
   }
 
   // 從 date 起 3 小時內（每 30 分鐘取一次）月亮在地平線上的比例；沒有座標（舊資料、測試資料）回 undefined＝不知道
+  // ---- 高山下雪預報（2026-12-26 v0.33）----
+  // 為什麼不用 Open-Meteo 的 snowfall：2026-12-20 合歡山實際積雪 3 公分、12-26 太平山下冰霰，它幾乎都給 0。
+  // 改自己算「雪水量」：每小時降水 × 雪的比例；比例看濕球溫度（0°C 以下全是雪或冰霰，1.5°C 以上全是雨）。
+  // 三個氣象模式各算一次，用「幾個模式同意」分級。校準資料與腳本在 backtest/snow。
+  const SNOW_SPOTS = [
+    { name: '玉山北峰', lat: 23.4876, lng: 120.9595, elevation: 3845, checked: true },
+    { name: '合歡山武嶺', lat: 24.1371, lng: 121.2757, elevation: 3275, checked: true },
+    { name: '嘉明湖', lat: 23.2930, lng: 121.0340, elevation: 3310 },
+    { name: '雪山三六九山莊', lat: 24.3936, lng: 121.2560, elevation: 3100 },
+    { name: '塔塔加', lat: 23.4867, lng: 120.8872, elevation: 2600 },
+    { name: '太平山', lat: 24.4937, lng: 121.5350, elevation: 1950, checked: true }
+  ];
+  const SNOW_MODELS = ['best_match', 'ecmwf_ifs025', 'gfs_seamless'];
+  const SNOW_WATER_MIN = 1;    // 一天的雪水量（mm）達到這個值，該模式算「會下」
+  const SNOW_COLD_C = 0;       // 濕球溫度低過這裡＝夠冷
+  function snowFraction(wetBulb) {
+    if (!isNum(wetBulb)) return null;
+    return clampLerp(wetBulb, 0, 1, 1.5, 0);
+  }
+  // rows：同一天、同一模式的逐時 { hour, t, tw, p }。缺資料的小時略過；全缺回 null
+  // min：判「會下」的雪水量門檻；今天只剩幾小時就按比例降低（最低 0.3 mm），不然晚上一定偏低
+  function snowModelDay(rows, min = SNOW_WATER_MIN) {
+    const ok = (rows || []).filter((r) => isNum(r.tw) && isNum(r.p));
+    if (!ok.length) return null;
+    let water = 0, rain = 0;
+    const hours = [];
+    ok.forEach((r) => {
+      const s = r.p * snowFraction(r.tw);
+      water += s; rain += r.p - s;
+      if (s >= 0.1) hours.push(r.hour);
+    });
+    const temps = ok.map((r) => r.t).filter(isNum);
+    return { water, rain, hours, cold: ok.some((r) => r.tw <= SNOW_COLD_C), minT: temps.length ? Math.min(...temps) : null, yes: water >= min, damp: water + rain >= min };
+  }
+  // level：high＝全部模式同意、mid＝過半、low＝只有少數、none＝都不會；至少要兩個模式有資料才判斷
+  function snowDay(models) {
+    const ms = (models || []).filter(Boolean);
+    if (ms.length < 2) return { level: null, reason: '氣象模式資料不足' };
+    const yes = ms.filter((m) => m.yes).length;
+    const level = yes === ms.length ? 'high' : yes * 2 > ms.length ? 'mid' : yes ? 'low' : 'none';
+    const mid = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    const temps = ms.map((m) => m.minT).filter(isNum);
+    // 時段：至少兩個模式都算到有雪的小時，取頭尾
+    const hrs = [...new Set(ms.flatMap((m) => m.hours))].filter((h) => ms.filter((m) => m.hours.includes(h)).length >= 2).sort((a, b) => a - b);
+    return {
+      level, yes, total: ms.length,
+      minT: temps.length ? mid(temps) : null,
+      from: hrs.length ? hrs[0] : null, to: hrs.length ? hrs[hrs.length - 1] + 1 : null,
+      cold: ms.filter((m) => m.cold).length * 2 > ms.length,
+      wet: ms.filter((m) => m.damp).length * 2 > ms.length
+    };
+  }
+  // hourly：Open-Meteo 多模式回應（欄位尾巴是 _模式名）。day＝'YYYY-MM-DD'；fromHour：今天只看還沒過的小時
+  function snowDayAt(hourly, day, fromHour = 0) {
+    const min = Math.max(0.3, SNOW_WATER_MIN * (24 - fromHour) / 24);
+    return snowDay(SNOW_MODELS.map((m) => {
+      const get = (k, i) => { const a = hourly[`${k}_${m}`]; return a ? a[i] : null; };
+      const rows = [];
+      hourly.time.forEach((t, i) => {
+        const hour = Number(t.slice(11, 13));
+        if (t.slice(0, 10) === day && hour >= fromHour) rows.push({ hour, t: get('temperature_2m', i), tw: get('wet_bulb_temperature_2m', i), p: get('precipitation', i) });
+      });
+      return snowModelDay(rows, min);
+    }));
+  }
+  let snowCache = null;
+  async function fetchSnow() {
+    if (snowCache && Date.now() - snowCache.t < HOURLY_TTL_MS) return snowCache.data;
+    const col = (k) => SNOW_SPOTS.map((s) => s[k]).join(',');
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${col('lat')}&longitude=${col('lng')}&elevation=${col('elevation')}&hourly=temperature_2m,wet_bulb_temperature_2m,precipitation&models=${SNOW_MODELS.join(',')}&forecast_days=5&timezone=Asia%2FTaipei`);
+    if (!res.ok) throw new Error(`Open-Meteo API 錯誤：${res.status}`);
+    const arr = await res.json();
+    const data = SNOW_SPOTS.map((s, i) => (Array.isArray(arr) && arr[i] && arr[i].hourly) || null);
+    if (!data.some(Boolean)) throw new Error('沒有高山預報資料');
+    snowCache = { t: Date.now(), data };
+    return data;
+  }
+
   function moonUpShareAt(hourly, date) {
     if (!hourly.site || !date) return undefined;
     let up = 0;
@@ -775,6 +853,7 @@
     fieryGlowScore,
     seaOfCloudsScore,
     seaLabScore, seaLabAt, fetchSeaLab, SEA_LAB_SPOTS, SEA_LAB_CUTS,
+    snowFraction, snowModelDay, snowDay, snowDayAt, fetchSnow, SNOW_SPOTS, SNOW_MODELS,
     starsScore,
     blueHourScore,
     liuliGuangScore,

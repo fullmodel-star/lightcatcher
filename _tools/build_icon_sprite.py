@@ -45,6 +45,7 @@ ICONS = [
     ("target", "target"),
     ("paperclip", "paperclip"),
     ("circle-check", "circle-check"),
+    ("snowflake", "snowflake"),
 ]
 # 不收：頁尾「📲 安裝到桌面」與 iOS 引導彈窗的 📲 ⬆️ 屬家族注入區塊（RIDGELINE_INSTALL，全家族同一份），不在 App 端改。
 

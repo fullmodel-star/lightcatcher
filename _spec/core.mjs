@@ -483,5 +483,32 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   check('[16] 機位在雲下的雲海不推薦、儀表不寫大景預警', html19.includes("if (kind === 'sea' && seaSpotBelowCloud(h, loc.min_elevation)) return;") && html19.includes("under ? '機位可能在雲下'"));
 }
 
+// [17] 高山下雪（v0.33）：濕球溫度決定雪雨、水量夠才算、模式投票；缺資料不猜
+{
+  const day = (tw, p, n = 24) => Array.from({ length: n }, (_, hour) => ({ hour, t: tw + 0.5, tw, p }));
+  check('[17] 濕球 0°C 以下全雪、1.5°C 以上全雨、中間遞減', WM.snowFraction(-3) === 1 && WM.snowFraction(0) === 1 && WM.snowFraction(1.5) === 0 && Math.abs(WM.snowFraction(0.75) - 0.5) < 1e-9);
+  check('[17] 溫度缺資料 → null 不當 0°C', WM.snowFraction(null) === null);
+  const snow = WM.snowModelDay(day(-2, 0.3)), rain = WM.snowModelDay(day(4, 2)), dry = WM.snowModelDay(day(-5, 0));
+  check('[17] 冷又有水氣 → 會下', snow.yes && Math.abs(snow.water - 7.2) < 1e-6);
+  check('[17] 有水氣但太暖 → 不會下，算雨', !rain.yes && rain.water === 0 && rain.rain === 48);
+  check('[17] 很冷但沒水氣（撲空）→ 不會下', !dry.yes && dry.cold);
+  check('[17] 一天缺資料 → null', WM.snowModelDay(day(null, null)) === null);
+  const lv = (...m) => WM.snowDay(m).level;
+  check('[17] 投票：3/3 高、2/3 中、1/3 低、0/3 無', lv(snow, snow, snow) === 'high' && lv(snow, snow, dry) === 'mid' && lv(snow, dry, dry) === 'low' && lv(dry, dry, dry) === 'none');
+  check('[17] 兩個模式一比一 → 不算過半', lv(snow, dry, null) === 'low');
+  check('[17] 只剩一個模式 → 無法判斷', lv(snow, null, null) === null);
+  const d0 = WM.snowDay([dry, dry, dry]), d1 = WM.snowDay([rain, rain, rain]);
+  check('[17] 原因分得出「冷但乾」和「濕但暖」', d0.cold && !d0.wet && !d1.cold && d1.wet);
+  const time = Array.from({ length: 24 }, (_, i) => `2026-12-26T${String(i).padStart(2, '0')}:00`), H = { time };
+  WM.SNOW_MODELS.forEach((m) => { H['temperature_2m_' + m] = time.map(() => -1); H['wet_bulb_temperature_2m_' + m] = time.map(() => -1.5); H['precipitation_' + m] = time.map((_, i) => (i >= 6 && i < 10 ? 1 : 0)); });
+  const a = WM.snowDayAt(H, '2026-12-26'), b = WM.snowDayAt(H, '2026-12-26', 12), z = WM.snowDayAt(H, '2026-12-27');
+  check('[17] 時段 06–10 時', a.level === 'high' && a.from === 6 && a.to === 10);
+  check('[17] 今天已經下完的不再算', b.level === 'none');
+  WM.SNOW_MODELS.forEach((m) => { H['precipitation_' + m] = time.map((_, i) => (i >= 21 ? 0.2 : 0)); });
+  check('[17] 晚上只剩幾小時，門檻按比例降低', WM.snowDayAt(H, '2026-12-26', 21).level === 'high' && WM.snowDayAt(H, '2026-12-26').level === 'none');
+  check('[17] 沒有那天的資料 → 無法判斷', z.level === null);
+  check('[17] 下雪不進今日推薦', !/scoreFn: window\.WeatherMath\.snow/.test(html19));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

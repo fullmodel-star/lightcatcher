@@ -466,6 +466,16 @@ async function browserTests() {
     page.on('request', (req) => {
       const u = new URL(req.url());
       if (u.hostname === '127.0.0.1') return req.continue();
+      if (u.hostname === 'api.open-meteo.com' && u.searchParams.has('models')) { // v0.33 高山下雪：多模式、另一組欄位
+        if (scenario === 'e500') return req.respond({ status: 500, contentType: 'application/json', body: '{"error":true}', headers: { 'Access-Control-Allow-Origin': '*' } });
+        const time = OM_HIGH.hourly.time, ms = u.searchParams.get('models').split(',');
+        const body = u.searchParams.get('latitude').split(',').map((_, i) => {
+          const hourly = { time };
+          ms.forEach((m, j) => { const v = (x) => time.map(() => (scenario === 'null' ? null : x)); hourly['temperature_2m_' + m] = v(-1); hourly['wet_bulb_temperature_2m_' + m] = v(-1.5); hourly['precipitation_' + m] = v(j < i % 4 ? 0.4 : 0); });
+          return { hourly };
+        });
+        return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body), headers: { 'Access-Control-Allow-Origin': '*' } });
+      }
       if (u.hostname === 'api.open-meteo.com') {
         omCalls++;
         if (scenario === 'e500') return req.respond({ status: 500, contentType: 'application/json', body: '{"error":true}', headers: { 'Access-Control-Allow-Origin': '*' } });

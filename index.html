@@ -140,6 +140,9 @@
   .lab-tag{margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--steel);white-space:nowrap}
   .lab-row{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
   .lab-row .note{flex-basis:100%}
+  .snow-no{font-size:13px;color:var(--steel);white-space:nowrap}
+  .snow-tb .sc-chip{white-space:nowrap;padding-inline:5px;font-size:13px}
+  .snow-tb .fc-day{overflow-wrap:normal}
   .chip{background:var(--snow);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px;cursor:pointer}
   .chip.active{background:var(--ink2);color:var(--btn-fg);border-color:var(--ink2)}
   /* 首屏主要行動：只有這一顆用破曉金實色大按鈕，其餘按鈕都是深藍或淺色次要鈕 */
@@ -1419,7 +1422,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     <div class="rl-slogan">最美的那道光，最值得你等。</div>
   </div>
   <span class="rl-spacer"></span>
-  <span class="ver">v0.32</span>
+  <span class="ver">v0.33</span>
 </header>
 
 <nav id="nav">
@@ -1444,6 +1447,14 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       <div id="dailyPicksBody" class="muted">掃描全台景點中…</div>
       <p class="note" style="margin:8px 0 0">分數超過大景預警門檻（75 分）才列入；今天沒有特別突出的就不硬推薦。僅供參考，實際天氣仍可能變化。</p>
       <p class="src" id="dailyPicksSrc">資料來源：<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> 氣象預報（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）</p>
+    </div>
+
+    <!-- 2026-12-26 v0.33：高山下雪預報。純參考，不進「今日推薦」；算法在 weatherMath.js snowDay，驗證在 backtest/snow -->
+    <div class="card" id="snowCard">
+      <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-snowflake"/></svg>高山下雪預報<span class="lab-tag">實驗</span></h2>
+      <p class="muted" style="margin:0 0 8px">未來四天，哪座高山可能下雪或冰霰。點一座山看時段和原因。</p>
+      <div id="snowBody" class="muted" aria-live="polite">載入高山預報中…</div>
+      <p class="note" style="margin:8px 0 0">越後面的日子越不準。上山前請看氣象署預報與公路局封路、雪鏈公告。<a class="info-link" href="#about:snow">怎麼算的</a></p>
     </div>
 
     <div class="card" id="locCard">
@@ -1566,6 +1577,17 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       <p class="muted"><b>雲海高度</b>是額外估算：用氣象學經典的「凝結高度」公式——<code>雲底高度(公尺) ≈ 125 × (地面氣溫 − 露點溫度)</code>（Espy's equation）反推雲層大概在哪個海拔，藉此判斷你所在的觀景點是在雲層之上還是之下。這是理論估算不是實測，僅供參考。</p>
       <p class="muted"><b>準度說明（2026-12-26）</b>：用阿里山官方固定鏡頭確認過的二延平雲海傍晚回頭檢查，這個指數<b>分不出有雲海和沒雲海的日子</b>，請當參考就好，出發前先看即時影像。二延平另外列出「實驗版」，改看山腳平地上空的濕度分層，檢查結果比較好；其他景點還沒有足夠紀錄可以驗證，先不開放。</p>
     </div>
+    <div class="card" id="section-snow">
+      <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-snowflake"/></svg>高山下雪預報（實驗）</h2>
+      <p class="muted">下雪要「夠冷」和「有水氣」同時到。只冷不濕，上山常常撲空：</p>
+      <ul class="muted" style="padding-left:18px;margin:6px 0">
+        <li><b>夠不夠冷</b>：看濕球溫度（把蒸發降溫算進去的溫度）。0°C 以下，掉下來的都算雪或冰霰；1.5°C 以上都算雨；中間按比例算。</li>
+        <li><b>水氣夠不夠</b>：把一天裡會變成雪的降水加起來，融成水達 1 mm，就算「會下」。「今天」只算還沒過的小時，門檻按剩下的時間降低。</li>
+        <li><b>機會高低</b>：三個氣象模式各算一次。全部說會下＝機會高；過半＝有機會；只有一個＝說不準，越接近再看一次。</li>
+      </ul>
+      <p class="muted" id="snowAccuracy"><b>準度（2026-12-26 用新聞查到的下雪、冰霰日檢查）</b>：當天的預報，合歡山 24 次抓到 19 次、玉山 10 次抓到 9 次、太平山 5 次都抓到。越早看越不準：合歡山同樣 17 次，當天抓到 14 次、前一天 13 次、前兩天 10 次、前三天 8 次。漏掉的多半是只飄一下、雪量很小的日子。誤報率還算不出來，因為很多下雪日沒有新聞。嘉明湖、三六九山莊、塔塔加還沒驗證。</p>
+      <p class="muted">分不出雪和冰霰，也不預測積雪幾公分。沒下雪，路面也可能結冰。</p>
+    </div>
     <div class="card" id="section-stars">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-moon-stars"/></svg>觀星指數</h2>
       <p class="muted">先看雲會不會遮住星空：低雲、中雲整片蓋住就是0分，較薄的高雲只算四成遮蔽；看得到天空的前提下，再扣月光(最多25分，滿月最差；只算入夜後3小時內月亮在天上的時間)和濕度代表的霾害(最多20分)。這個指數仍<b>不考慮市區人造光害</b>，只算了月光，市區觀星實際感受會比分數差很多。</p>
@@ -1646,7 +1668,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
 </div>
 
 <!-- TABLER_SPRITE_START：Tabler Icons 3.19.0（MIT，vendor/tabler-icons.LICENSE.txt），由 _tools/build_icon_sprite.py 產生，勿手改 -->
-<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ti-flame" viewBox="0 0 24 24"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z" /></symbol><symbol id="ti-cloud" viewBox="0 0 24 24"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol><symbol id="ti-moon-stars" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></symbol><symbol id="ti-diamond" viewBox="0 0 24 24"><path d="M6 5h12l3 5l-8.5 9.5a.7 .7 0 0 1 -1 0l-8.5 -9.5l3 -5" /><path d="M10 12l-2 -2.2l.6 -1" /></symbol><symbol id="ti-sun-moon" viewBox="0 0 24 24"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657" /><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914" /><path d="M3 12h1" /><path d="M12 3v1" /><path d="M5.6 5.6l.7 .7" /><path d="M3 21l18 -18" /></symbol><symbol id="ti-sunrise" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /><path d="M3 21l18 0" /><path d="M12 9v-6l3 3m-6 0l3 -3" /></symbol><symbol id="ti-sunset" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /><path d="M3 21l18 0" /><path d="M12 3v6l3 -3m-6 0l3 3" /></symbol><symbol id="ti-telescope" viewBox="0 0 24 24"><path d="M6 21l6 -5l6 5" /><path d="M12 13v8" /><path d="M3.294 13.678l.166 .281c.52 .88 1.624 1.265 2.605 .91l14.242 -5.165a1.023 1.023 0 0 0 .565 -1.456l-2.62 -4.705a1.087 1.087 0 0 0 -1.447 -.42l-.056 .032l-12.694 7.618c-1.02 .613 -1.357 1.897 -.76 2.905z" /><path d="M14 5l3 5.5" /></symbol><symbol id="ti-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol><symbol id="ti-map" viewBox="0 0 24 24"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" /><path d="M9 4v13" /><path d="M15 7v13" /></symbol><symbol id="ti-map-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" /></symbol><symbol id="ti-current-location" viewBox="0 0 24 24"><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0" /><path d="M12 2l0 2" /><path d="M12 20l0 2" /><path d="M20 12l2 0" /><path d="M2 12l2 0" /></symbol><symbol id="ti-satellite" viewBox="0 0 24 24"><path d="M3.707 6.293l2.586 -2.586a1 1 0 0 1 1.414 0l5.586 5.586a1 1 0 0 1 0 1.414l-2.586 2.586a1 1 0 0 1 -1.414 0l-5.586 -5.586a1 1 0 0 1 0 -1.414z" /><path d="M6 10l-3 3l3 3l3 -3" /><path d="M10 6l3 -3l3 3l-3 3" /><path d="M12 12l1.5 1.5" /><path d="M14.5 17a2.5 2.5 0 0 0 2.5 -2.5" /><path d="M15 21a6 6 0 0 0 6 -6" /></symbol><symbol id="ti-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></symbol><symbol id="ti-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="ti-palette" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol><symbol id="ti-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 20h14" /></symbol><symbol id="ti-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol><symbol id="ti-target" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></symbol><symbol id="ti-paperclip" viewBox="0 0 24 24"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></symbol><symbol id="ti-circle-check" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ti-flame" viewBox="0 0 24 24"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z" /></symbol><symbol id="ti-cloud" viewBox="0 0 24 24"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol><symbol id="ti-moon-stars" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></symbol><symbol id="ti-diamond" viewBox="0 0 24 24"><path d="M6 5h12l3 5l-8.5 9.5a.7 .7 0 0 1 -1 0l-8.5 -9.5l3 -5" /><path d="M10 12l-2 -2.2l.6 -1" /></symbol><symbol id="ti-sun-moon" viewBox="0 0 24 24"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657" /><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914" /><path d="M3 12h1" /><path d="M12 3v1" /><path d="M5.6 5.6l.7 .7" /><path d="M3 21l18 -18" /></symbol><symbol id="ti-sunrise" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /><path d="M3 21l18 0" /><path d="M12 9v-6l3 3m-6 0l3 -3" /></symbol><symbol id="ti-sunset" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /><path d="M3 21l18 0" /><path d="M12 3v6l3 -3m-6 0l3 3" /></symbol><symbol id="ti-telescope" viewBox="0 0 24 24"><path d="M6 21l6 -5l6 5" /><path d="M12 13v8" /><path d="M3.294 13.678l.166 .281c.52 .88 1.624 1.265 2.605 .91l14.242 -5.165a1.023 1.023 0 0 0 .565 -1.456l-2.62 -4.705a1.087 1.087 0 0 0 -1.447 -.42l-.056 .032l-12.694 7.618c-1.02 .613 -1.357 1.897 -.76 2.905z" /><path d="M14 5l3 5.5" /></symbol><symbol id="ti-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol><symbol id="ti-map" viewBox="0 0 24 24"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" /><path d="M9 4v13" /><path d="M15 7v13" /></symbol><symbol id="ti-map-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" /></symbol><symbol id="ti-current-location" viewBox="0 0 24 24"><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0" /><path d="M12 2l0 2" /><path d="M12 20l0 2" /><path d="M20 12l2 0" /><path d="M2 12l2 0" /></symbol><symbol id="ti-satellite" viewBox="0 0 24 24"><path d="M3.707 6.293l2.586 -2.586a1 1 0 0 1 1.414 0l5.586 5.586a1 1 0 0 1 0 1.414l-2.586 2.586a1 1 0 0 1 -1.414 0l-5.586 -5.586a1 1 0 0 1 0 -1.414z" /><path d="M6 10l-3 3l3 3l3 -3" /><path d="M10 6l3 -3l3 3l-3 3" /><path d="M12 12l1.5 1.5" /><path d="M14.5 17a2.5 2.5 0 0 0 2.5 -2.5" /><path d="M15 21a6 6 0 0 0 6 -6" /></symbol><symbol id="ti-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></symbol><symbol id="ti-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="ti-palette" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol><symbol id="ti-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 20h14" /></symbol><symbol id="ti-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol><symbol id="ti-target" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></symbol><symbol id="ti-paperclip" viewBox="0 0 24 24"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></symbol><symbol id="ti-circle-check" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></symbol><symbol id="ti-snowflake" viewBox="0 0 24 24"><path d="M10 4l2 1l2 -1" /><path d="M12 2v6.5l3 1.72" /><path d="M17.928 6.268l.134 2.232l1.866 1.232" /><path d="M20.66 7l-5.629 3.25l.01 3.458" /><path d="M19.928 14.268l-1.866 1.232l-.134 2.232" /><path d="M20.66 17l-5.629 -3.25l-2.99 1.738" /><path d="M14 20l-2 -1l-2 1" /><path d="M12 22v-6.5l-3 -1.72" /><path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232" /><path d="M3.34 17l5.629 -3.25l-.01 -3.458" /><path d="M4.072 9.732l1.866 -1.232l.134 -2.232" /><path d="M3.34 7l5.629 3.25l2.99 -1.738" /></symbol></svg>
 <!-- TABLER_SPRITE_END -->
 <script src="./vendor/suncalc.js"></script>
 <script src="./weatherMath.js"></script>
@@ -2218,6 +2240,42 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     }
   }
   dailyPicksPromise = initDailyPicks();
+
+  // ---- 高山下雪預報（v0.33） ----
+  const SNOW_LV = { high: { w: '機會高', st: 3 }, mid: { w: '有機會', st: 2 }, low: { w: '說不準', st: 1 }, none: { w: '不太會', st: 0 } };
+  const hourWord = (h) => (h >= 24 ? '半夜' : `${h} 時`);
+  function snowReason(r) {
+    if (r.level == null) return `無法判斷：${r.reason}`;
+    const when = r.from == null ? '' : r.to - r.from >= 18 ? '，幾乎整天都可能' : `，約 ${hourWord(r.from)}到${r.to >= 24 ? "" : " "}${hourWord(r.to)}`;
+    const vote = `${r.total} 個氣象模式有 ${r.yes} 個說會下`;
+    if (r.level === 'high' || r.level === 'mid') return `${vote}${when}`;
+    const why = r.cold && !r.wet ? '夠冷，但水氣不足' : !r.cold && r.wet ? '有水氣，但不夠冷，多半是下雨' : !r.cold ? '不夠冷，水氣也不足' : '水氣和低溫碰不在一起';
+    return r.level === 'low' ? `${vote}，越接近再看一次` : why;
+  }
+  async function renderSnow() {
+    const el = document.getElementById('snowBody');
+    const WM = window.WeatherMath;
+    let data;
+    try { data = await WM.fetchSnow(); } catch (e) { el.textContent = '高山預報暫時抓不到，請稍後重新整理再試。'; return; }
+    const now = new Date();
+    const days = [0, 1, 2, 3].map((k) => { const d = new Date(now); d.setDate(d.getDate() + k); return d; });
+    const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const names = ['今天', '明天', '後天', '大後天'];
+    const rows = WM.SNOW_SPOTS.map((s, i) => {
+      if (!data[i]) return '';
+      const rs = days.map((d, k) => WM.snowDayAt(data[i], iso(d), k === 0 ? now.getHours() : 0));
+      const cells = rs.map((r) => {
+        if (r.level == null) return '<div class="fc-cell"><span class="sc-chip na">？</span></div>';
+        const lv = SNOW_LV[r.level];
+        return `<div class="fc-cell">${r.level === 'none' ? '<span class="snow-no">不太會</span>' : `<span class="sc-chip" style="color:var(--t${lv.st});border-color:var(--s${lv.st})">${lv.w}</span>`}</div>`;
+      }).join('');
+      const detail = rs.map((r, k) => `<div class="lab-row"><span class="m">${k === 0 ? '今天接下來' : names[k]} ${md(days[k])}</span><span>${r.level == null ? '' : `<b>${SNOW_LV[r.level].w}</b>${r.minT == null ? '' : `・最低 <span class="m">${Math.round(r.minT)}°C</span>`}`}</span><span class="note">${snowReason(r)}</span></div>`).join('');
+      return `<details class="fc-item"><summary class="fc-row"><div class="fc-day">${s.name}<small class="m">${s.elevation} m</small></div>${cells}</summary><div class="fc-detail">${detail}${s.checked ? '' : '<p class="note">這座山還沒有拿真實下雪紀錄驗證過。</p>'}</div></details>`;
+    }).join('');
+    el.classList.remove('muted');
+    el.innerHTML = `<div class="snow-tb" style="--fc-cols:4"><div class="fc-head"><span></span>${days.map((d, k) => `<span>${names[k]}<br><span class="m">${md(d)}</span></span>`).join('')}</div>${rows}</div>`;
+  }
+  renderSnow();
 
   // 首屏主要行動：有推薦就直接打開分數最高的那一處；今天沒有大景就去地圖看全部景點
   document.getElementById('btnBestToday').addEventListener('click', async () => {
