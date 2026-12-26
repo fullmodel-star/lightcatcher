@@ -127,6 +127,10 @@
   .ring-alert{color:var(--bad);font-weight:600;margin-top:8px}
   .muted{color:var(--steel);font-size:15px}
   .note{color:var(--steel);font-size:14px;line-height:1.6}
+  .sea-lab{margin-top:12px;padding:2px 12px 10px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}
+  .lab-tag{margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--steel);white-space:nowrap}
+  .lab-row{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .lab-row .note{flex-basis:100%}
   .chip{background:var(--snow);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px;cursor:pointer}
   .chip.active{background:var(--ink2);color:var(--btn-fg);border-color:var(--ink2)}
   /* 首屏主要行動：只有這一顆用破曉金實色大按鈕，其餘按鈕都是深藍或淺色次要鈕 */
@@ -599,7 +603,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     <div class="rl-slogan">最美的那道光，最值得你等。</div>
   </div>
   <span class="rl-spacer"></span>
-  <span class="ver">v0.30</span>
+  <span class="ver">v0.31</span>
 </header>
 
 <nav id="nav">
@@ -744,6 +748,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
         <li><b>地表風速 25%</b>：≤3m/s最佳，風太大雲海會被吹散(2026-08-27校準，原2m/s)</li>
       </ul>
       <p class="muted"><b>雲海高度</b>是額外估算：用氣象學經典的「凝結高度」公式——<code>雲底高度(公尺) ≈ 125 × (地面氣溫 − 露點溫度)</code>（Espy's equation）反推雲層大概在哪個海拔，藉此判斷你所在的觀景點是在雲層之上還是之下。這是理論估算不是實測，僅供參考。</p>
+      <p class="muted"><b>準度說明（2026-12-26）</b>：用阿里山官方固定鏡頭確認過的二延平雲海傍晚回頭檢查，這個指數<b>分不出有雲海和沒雲海的日子</b>，請當參考就好，出發前先看即時影像。二延平另外列出「實驗版」，改看山腳平地上空的濕度分層，檢查結果比較好；其他景點還沒有足夠紀錄可以驗證，先不開放。</p>
     </div>
     <div class="card" id="section-stars">
       <h2 class="h-ic"><svg class="i ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-moon-stars"/></svg>觀星指數</h2>
@@ -1243,8 +1248,8 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
   // 不同使用者各自的瀏覽器各跑各的，不是全站共用同一份結果。
   // 2026-10-19 v0.19：v1→v2，舊快取的雲海分數含高山假逆溫、藍調時刻是舊定義，當天直接重算
   // 2026-10-20 v0.22：v2→v3，雲海改看機位下方逆溫，舊快取的高山雲海分數是 v0.19 判準
-  // 2026-12-26 v0.30：v3→v4，火燒雲、觀星公式改版＋清晨火燒雲
-  const DAILY_PICKS_KEY = 'lc_daily_picks_v4';
+  // 2026-12-26 v0.30：v3→v4，火燒雲、觀星公式改版＋清晨火燒雲；v0.31：v4→v5，機位在雲下的雲海不推薦
+  const DAILY_PICKS_KEY = 'lc_daily_picks_v5';
   const KIND_META = {
     // 2026-12-26 v0.30：火燒雲分清晨、傍晚兩段（回測 9 個大景日有 6 個在清晨，舊版只算傍晚，連日出景點也拿傍晚的資料）
     glowam: { icon: 'flame', label: '清晨火燒雲', scoreFn: window.WeatherMath.fieryGlowScore },
@@ -1300,6 +1305,12 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
     return valid[0] || null;
   }
 
+  // 2026-12-26 v0.31：估計雲層比機位高 100m 以上＝可能在雲裡／雲下。推薦、儀表、詳細卡共用同一條，不再互相打架
+  function seaSpotBelowCloud(h, spotM) {
+    const cb = window.WeatherMath.cloudBaseAMSL(h, spotM);
+    return Number.isFinite(spotM) && cb.amslM != null && spotM - cb.amslM < -100;
+  }
+
   function scoreLocationForDailyPicks(loc, data) {
     // 藍調時刻不靠景點資料庫標記——任何地方都適用，不像雲海/觀星需要地形/光害條件
     const kinds = [...new Set([...loc.types.map((t) => TYPE_TO_KIND[t]).filter(Boolean), 'blue'])];
@@ -1313,6 +1324,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       if (Math.abs(closest - target) > 3 * 3600 * 1000) return; // 超出預報範圍就跳過這個現象
       const h = window.WeatherMath.hourAtWindow(data.hourly, target);
       const result = KIND_META[kind].scoreFn(h);
+      if (kind === 'sea' && seaSpotBelowCloud(h, loc.min_elevation)) return; // 機位估計在雲層之下，看不到雲海，不推薦
       if (result.score == null) return; // 無法判斷（例：缺高空資料）不列入推薦
       if (!best || result.score > best.score) best = { kind, score: result.score, alert: result.alert };
     });
@@ -1656,8 +1668,9 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       if (sc == null) {
         return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(null, meta.label)}<div class="sc m" style="color:var(--steel)">?</div><div class="st" style="color:var(--steel)">無法判斷</div><div class="at m">${when}</div><p class="why">${esc(r.result.reason || '缺資料')}</p></div>`;
       }
-      const st = statusOf(sc);
-      return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(sc, meta.label)}<div class="sc m" style="color:var(--t${st})">${sc}</div><div class="st" style="color:var(--t${st})">${STATUS_WORD[st]}</div><div class="at m">${when}</div></div>`;
+      const under = kind === 'sea' && sc > 75 && seaSpotBelowCloud(r.h, selectedSpot && selectedSpot.min_elevation);
+      const st = under ? 1 : statusOf(sc);
+      return `<div class="gbox"><div class="gl">${ic(KIND_ICON[kind])}<span>${meta.label.replace('火燒雲', '<wbr>火燒雲')}</span></div>${gaugeSvg(sc, meta.label)}<div class="sc m" style="color:var(--t${st})">${sc}</div><div class="st" style="color:var(--t${st})">${under ? '機位可能在雲下' : STATUS_WORD[st]}</div><div class="at m">${when}</div></div>`;
     }).join('');
     let extra = '';
     // 因子區塊順序：雲海（含高度計）先、火燒雲、觀星、琉璃光——同樣稿
@@ -1678,6 +1691,7 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
         }
         extra += seaLayerNote(r.result);
         extra += `<div class="sub2">${ic('cloud')}雲海因子・<span class="m">${hhmm(target)}</span></div>${seaFactorsHtml(b)}`;
+        if (selectedSpot && window.WeatherMath.SEA_LAB_SPOTS[selectedSpot.name]) extra += '<div id="seaLab" class="sea-lab" aria-live="polite"><p class="note">雲海實驗版載入中…</p></div>';
       } else if (kind === 'glow' || kind === 'glowam') {
         if (r.result.score == null) extra += unknownNote(KIND_META[kind].label, r.result);
         extra += `<div class="sub2">${ic('flame')}${KIND_META[kind].label}因子・<span class="m">${hhmm(target)}</span></div>${glowFactorsHtml(b)}`;
@@ -1690,6 +1704,32 @@ window.RL_SPLASH = {"app":"402","variant":"D","name":"光影獵人","bg":"#F7F3E
       }
     });
     el.innerHTML = `<div class="gg${items.length === 4 ? ' gg4' : ''}">${boxes}</div>${extra}`;
+    renderSeaLab();
+  }
+
+  // 雲海實驗版：只在驗證過的景點出現，跟上面的現行指數並排，不進推薦、不亮預警
+  const SEA_LAB_WORD = { high: '比平常高', mid: '普通', low: '偏低' };
+  async function renderSeaLab() {
+    const el = document.getElementById('seaLab');
+    if (!el || !selectedSpot) return;
+    const WM = window.WeatherMath, name = selectedSpot.name, spot = WM.SEA_LAB_SPOTS[name];
+    const head = `<div class="sub2">${ic('cloud')}雲海實驗版・傍晚<span class="lab-tag">實驗</span></div>`;
+    let data = null;
+    try { data = await WM.fetchSeaLab(name); } catch (e) { data = null; }
+    if (!el.isConnected) return; // 等資料時使用者換了地點
+    if (!data || !data.hourly) { el.innerHTML = `${head}<p class="note">實驗版資料暫時抓不到，不影響上面的分數。</p>`; return; }
+    const now = new Date();
+    const rows = [0, 1, 2, 3].map((k) => {
+      const d = new Date(now); d.setDate(d.getDate() + k);
+      const t = WM.getGoldenBlueHours(d, coords.lat, coords.lng).duskGolden;
+      if (!(t.start instanceof Date) || Number.isNaN(t.start.getTime()) || t.end < now) return '';
+      const r = WM.seaLabAt(name, data.hourly, t.start);
+      if (!r) return '';
+      const when = `${k === 0 ? '今天' : k === 1 ? '明天' : k === 2 ? '後天' : '大後天'} ${md(t.start)} ${hhmm(t.start)}`;
+      if (r.score == null) return `<div class="lab-row"><span class="m">${when}</span><span>無法判斷（${esc(r.reason)}）</span></div>`;
+      return `<div class="lab-row"><span class="m">${when}</span><span><b class="m">${r.score}</b> ${SEA_LAB_WORD[r.level]}</span><span class="note">腳下約 ${Math.round(r.wetZ / 50) * 50} m 濕度 ${Math.round(r.wet)}%・頭上 ${Math.round(r.up)}%</span></div>`;
+    }).join('');
+    el.innerHTML = `${head}${rows || '<p class="note">目前沒有可算的傍晚時段。</p>'}<p class="note">看${spot.from}上空的濕度分層：腳下夠濕、頭上夠乾，才容易有雲海。${WM.SEA_LAB_CUTS.high} 分以上約是冬天傍晚的前兩成。用官方鏡頭 14 個雲海傍晚檢查，抓到 7 個、漏掉 7 個，僅供參考。</p>`;
   }
 
   // ---- 黃金/藍調時刻倒數（v0.19 起畫在天色時鐘中央） ----

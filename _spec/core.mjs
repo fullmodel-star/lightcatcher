@@ -363,7 +363,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   check('[14] 字型授權檔隨 App', fs.existsSync(path.join(root, 'vendor', 'jetbrains-mono', 'LICENSE.txt')));
   check('[14] Tabler 授權檔隨 App', fs.existsSync(path.join(root, 'vendor', 'tabler-icons.LICENSE.txt')));
   // 2026-10-20 v0.22：v2→v3（雲海改看機位下方，舊快取的高山雲海分數是 v0.19 判準），條件同樣是「有升版」
-  check('[14] 今日推薦快取升版（v0.30 公式改版）', html19.includes("'lc_daily_picks_v4'") && !html19.includes("'lc_daily_picks_v3'"));
+  check('[14] 今日推薦快取升版（v0.30 公式改版）', html19.includes("'lc_daily_picks_v5'") && !html19.includes("'lc_daily_picks_v4'"));
 }
 
 // [15] 2026-10-20 v0.22（老闆裁示）：腳下的雲海看「機位下方」的逆溫
@@ -464,6 +464,23 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   check('[15f] 說明頁寫出機位下方判準', html19.includes('要靠機位「下方」的逆溫把雲壓在下面'));
   check('[15f] 因子標籤不再寫死「地面→」', html19.includes("逆溫強度（${inv.from || '地面'}→"));
   check('[15f] 退回 v0.19 的說明寫出原因（下方不到兩層）', html19.includes('機位下方不到兩個氣壓層，判斷不出腳下的逆溫'));
+}
+
+// [16] 雲海實驗版 seaLabScore（v0.31）：腳下濕、頭上乾、機位不在雲裡，缺一就低；假分層不給分
+{
+  const Z = [500, 750, 1000, 1500, 2000, 3100];
+  const lv = (rh, t = [18, 17, 16, 15, 13, 7]) => Z.map((z, i) => ({ z, t: t[i], rh: rh[i] }));
+  const S = (rh, t) => WM.seaLabScore(lv(rh, t), 1431);
+  const good = S([80, 88, 95, 50, 40, 30]);
+  check('[16] 腳下 95%、頭上乾 → 高分', good.score >= 75 && good.level === 'high');
+  check('[16] 腳下不濕（≤70%）→ 0 分', S([60, 65, 68, 50, 40, 30]).score === 0);
+  check('[16] 整層都飽和（機位在雲裡）→ 低分', S([99, 100, 99, 98, 100, 99]).score < 24);
+  check('[16] 山區補滿的假分層 → 無法判斷', WM.seaLabScore(Z.map((z) => ({ z, t: 10, rh: 88 })), 1431).score === null);
+  check('[16] 缺一層 → 無法判斷，不當 0', S([80, null, 95, 50, 40, 30]).score === null);
+  const names = Object.keys(WM.SEA_LAB_SPOTS);
+  check('[16] 只開放驗證過的二延平', names.length === 1 && names[0] === '隙頂二延平');
+  check('[16] 實驗版不進推薦（KIND_META 沒有它）', !/scoreFn: window\.WeatherMath\.seaLab/.test(html19));
+  check('[16] 機位在雲下的雲海不推薦、儀表不寫大景預警', html19.includes("if (kind === 'sea' && seaSpotBelowCloud(h, loc.min_elevation)) return;") && html19.includes("under ? '機位可能在雲下'"));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

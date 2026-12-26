@@ -464,6 +464,74 @@
     return data;
   }
 
+  // ---- 雲海實驗版（2026-12-26 v0.31）：看「山腳平地上空」的濕度分層，不看機位自己那一格 ----
+  // 為什麼：山區格點的低層氣壓面在模式地形以下，歷史資料裡常是同一個數字補滿（1000～850hPa 濕度全部一樣），
+  // 用機位那格根本看不出腳下有沒有雲。改取機位俯瞰的平地格點，那裡每一層都是真的空氣。
+  // 驗證：阿里山管理處二延平固定鏡頭縮時（2022～2026 冬季 14 個雲海傍晚，比同季 578 個傍晚）：
+  //   只挑分數前兩成的日子，實驗版抓到 7/14（亂猜約 2.8）；
+  //   同樣 10 天比較：實驗版 5/10、現行 seaOfCloudsScore 1/10（亂猜約 2）。
+  // 但 2026 下半年新聞的龍銀山、梅嶺、北大武山 3 件都沒抓到，所以只開放驗證過的二延平傍晚，不進推薦、不亮預警。
+  const SEA_LAB_SPOTS = { '隙頂二延平': { lat: 23.46, lng: 120.48, elevation: 1431, from: '嘉義平地' } };
+  const SEA_LAB_LEVELS = [950, 925, 900, 850, 800, 700];
+  const SEA_LAB_CUTS = { high: 49, mid: 24 }; // 同季平日的前兩成門檻／中位數
+
+  // levels：[{t,rh,z}]（山腳平地上空），g：機位海拔。回傳 score（0–100）與三個必要條件
+  function seaLabScore(levels, g) {
+    const L = (levels || []).filter((l) => l && isNum(l.z) && isNum(l.t) && isNum(l.rh)).sort((a, b) => a.z - b.z);
+    const no = (reason) => ({ score: null, reason });
+    if (L.length < SEA_LAB_LEVELS.length || !isNum(g)) return no('缺高度分層資料');
+    if (L[0].rh === L[1].rh && L[1].rh === L[2].rh && L[2].rh === L[3].rh && L[0].t === L[1].t) return no('分層資料是補滿的假值');
+    const ip = (z, k) => {
+      for (let i = 0; i < L.length - 1; i++) {
+        if (L[i].z <= z && L[i + 1].z >= z) return L[i][k] + (L[i + 1][k] - L[i][k]) * (z - L[i].z) / (L[i + 1].z - L[i].z);
+      }
+      return null;
+    };
+    let wet = -1, wetZ = 0;
+    for (let z = Math.max(g - 900, L[0].z); z <= g - 100; z += 50) {
+      const r = ip(z, 'rh');
+      if (r !== null && r > wet) { wet = r; wetZ = z; }
+    }
+    const ups = [100, 250, 400, 550, 700].map((d) => ip(g + d, 'rh')).filter((v) => v !== null);
+    const site = ip(g, 'rh'), tUp = ip(g + 300, 't');
+    if (wet < 0 || !ups.length || site === null || tUp === null) return no('機位高度超出分層資料範圍');
+    const up = ups.reduce((a, b) => a + b, 0) / ups.length;
+    const lapse = (tUp - ip(wetZ, 't')) / ((g + 300 - wetZ) / 1000);
+    const score = Math.round(100 * clampLerp(wet, 70, 0, 92, 1) * clampLerp(up, 95, 0.15, 70, 1)
+      * clampLerp(site, 98, 0.4, 88, 1) * (0.7 + 0.3 * clampLerp(lapse, -6.5, 0, -1.5, 1)));
+    return { score, level: score >= SEA_LAB_CUTS.high ? 'high' : score >= SEA_LAB_CUTS.mid ? 'mid' : 'low', wet, wetZ, up, site, lapse };
+  }
+
+  // 只在看驗證過的景點時多打這一次；30 分鐘快取
+  let seaLabCache = {};
+  async function fetchSeaLab(name) {
+    const s = SEA_LAB_SPOTS[name];
+    if (!s) return null;
+    const hit = seaLabCache[name];
+    if (hit && Date.now() - hit.t < HOURLY_TTL_MS) return hit.data;
+    const vars = SEA_LAB_LEVELS.flatMap((p) => [`temperature_${p}hPa`, `relativehumidity_${p}hPa`, `geopotential_height_${p}hPa`]);
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lng}&hourly=${vars.join(',')}&forecast_days=4&timezone=auto`);
+    if (!res.ok) throw new Error(`Open-Meteo API 錯誤：${res.status}`);
+    const data = await res.json();
+    seaLabCache[name] = { t: Date.now(), data };
+    return data;
+  }
+
+  // 目標時刻前後 1 小時平均（跟回測同一種取法）；超出預報範圍回 null
+  function seaLabAt(name, hourly, date) {
+    const s = SEA_LAB_SPOTS[name];
+    if (!s || !hourly || !hourly.time) return null;
+    const c = Math.round(date.getTime() / 3600000) * 3600000;
+    const idx = [];
+    hourly.time.forEach((t, i) => { if (Math.abs(new Date(t).getTime() - c) <= 3600000) idx.push(i); });
+    if (!idx.length) return null;
+    const m = (v) => {
+      const a = idx.map((i) => (hourly[v] || [])[i]).filter(isNum);
+      return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    };
+    return seaLabScore(SEA_LAB_LEVELS.map((p) => ({ t: m(`temperature_${p}hPa`), rh: m(`relativehumidity_${p}hPa`), z: m(`geopotential_height_${p}hPa`) })), s.elevation);
+  }
+
   // 從 date 起 3 小時內（每 30 分鐘取一次）月亮在地平線上的比例；沒有座標（舊資料、測試資料）回 undefined＝不知道
   function moonUpShareAt(hourly, date) {
     if (!hourly.site || !date) return undefined;
@@ -706,6 +774,7 @@
     getGoldenBlueHours,
     fieryGlowScore,
     seaOfCloudsScore,
+    seaLabScore, seaLabAt, fetchSeaLab, SEA_LAB_SPOTS, SEA_LAB_CUTS,
     starsScore,
     blueHourScore,
     liuliGuangScore,
